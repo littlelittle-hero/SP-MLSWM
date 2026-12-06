@@ -67,6 +67,7 @@ class SPMLSWM(nn.Module):
         physics_prior_mode: str = "current",
         physics_aux: bool = False,
         physics_aux_weight: float = 0.1,
+        physics_monotone: bool = False,
         graph: bool = True,
         graph_zero_init: bool = False,
         scenario_gate: bool = False,
@@ -105,6 +106,7 @@ class SPMLSWM(nn.Module):
         self.physics_prior_mode = str(physics_prior_mode)
         self.physics_aux = bool(physics_aux)
         self.physics_aux_weight = float(physics_aux_weight) if physics_aux else 0.0
+        self.physics_monotone = bool(physics_monotone)
         self.physics_log_scale = (
             nn.Parameter(torch.full((1,), -1.6094379))
             if self.physics and self.physics_adaptive
@@ -358,6 +360,40 @@ class SPMLSWM(nn.Module):
     def _activate(self, values: torch.Tensor) -> torch.Tensor:
         return activate(values) if self.activations else values
 
+    def _physics_snr(self, batch: dict[str, torch.Tensor], index: int) -> torch.Tensor | None:
+        """Observed SNR used by the hard monotonicity constraint."""
+        source = batch.get("physics") or {}
+        field = source.get("snr_db")
+        if field is None:
+            return None
+        if self.physics_mode == "permuted":
+            return torch.roll(field[:, index, -1], shifts=1, dims=0)
+        if self.physics_mode == "future":
+            return torch.roll(field[:, index, :], shifts=-PHYSICS_WINDOW, dims=-1)[:, -1]
+        if self.physics_mode == "random":
+            return torch.randn(field.shape[0], device=field.device, dtype=field.dtype) * 15.0
+        return field[:, index, -1]
+
+    def _finalize(
+        self,
+        index: int,
+        mean: torch.Tensor,
+        batch: dict[str, torch.Tensor],
+    ) -> torch.Tensor:
+        values = self._activate(self._calibrate(index, mean))
+        if not self.physics_monotone:
+            return values
+        snr = self._physics_snr(batch, index)
+        if snr is None:
+            return values
+        # Hard monotonicity: quality increases and outage decreases with SNR.
+        snr = (snr / 50.0).clamp(-1.0, 1.0).unsqueeze(-1)
+        quality = values[..., 0].clamp(1e-4, 1 - 1e-4)
+        outage = values[..., 2].clamp(1e-4, 1 - 1e-4)
+        quality = torch.sigmoid(torch.logit(quality) + 0.3 * snr)
+        outage = torch.sigmoid(torch.logit(outage) - 0.3 * snr)
+        return torch.stack((quality, values[..., 1], outage, values[..., 3]), dim=-1)
+
     def _private_token(self, link: str, values: torch.Tensor, private_values: torch.Tensor) -> torch.Tensor:
         adapted = self._pool(self.private_adapters[link](private_values))
         if self.private_recurrent is None:
@@ -508,7 +544,7 @@ class SPMLSWM(nn.Module):
                 if skip_all is not None:
                     mean = mean + skip_all[:, index]
                 outputs[link] = {
-                    "mean": self._activate(self._calibrate(index, mean)),
+                    "mean": self._finalize(index, mean, batch),
                     "log_variance": logvar.clamp(-8, 4),
                 }
         else:
@@ -557,7 +593,7 @@ class SPMLSWM(nn.Module):
                     if "physics_aux" in residual:
                         entry["physics_aux"] = residual["physics_aux"]
                 outputs[link] = {
-                    "mean": self._activate(self._calibrate(index, mean)),
+                    "mean": self._finalize(index, mean, batch),
                     "log_variance": logvar.clamp(-8, 4),
                     **entry,
                 }
@@ -616,6 +652,7 @@ def build_model(config, **overrides: Any) -> SPMLSWM:
         "physics_prior_mode": str(model_settings.get("physics_prior_mode", "current")),
         "physics_aux": bool(model_settings.get("physics_aux", False)),
         "physics_aux_weight": float(model_settings.get("physics_aux_weight", 0.1)),
+        "physics_monotone": bool(model_settings.get("physics_monotone", False)),
         "link_output_affine": bool(model_settings.get("link_output_affine", False)),
         "shared_feature_indices": model_settings.get("shared_feature_indices"),
         "private_feature_indices": model_settings.get("private_feature_indices"),
