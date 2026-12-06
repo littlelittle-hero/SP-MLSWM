@@ -43,7 +43,7 @@ def subset_loaders(dataset, batch_size: int, seed: int):
     )
 
 
-def inject_independent_state(data: ExperimentData, pred_len: int) -> ExperimentData:
+def inject_independent_state(data: ExperimentData, pred_len: int, direct: bool = False) -> ExperimentData:
     """Add an independent AR(1) service-rate state and couple it to latency."""
     values = data.values
     episodes, links, steps, _ = values.shape
@@ -57,7 +57,7 @@ def inject_independent_state(data: ExperimentData, pred_len: int) -> ExperimentD
     state_tensor = torch.from_numpy(state)
     targets = data.targets.clone()
     latency_std = targets[..., 3].std(dim=(0, 2), keepdim=True).clamp_min(1e-3)
-    targets[..., 3] = targets[..., 3] + 3.0 * latency_std * state_tensor[..., -1:]
+    targets[..., 3] = (2.0 + 0.5 * state_tensor[..., -1:] if direct else targets[..., 3] + 3.0 * latency_std * state_tensor[..., -1:])
     physics = dict(data.physics)
     physics["service_rate"] = (60.0 + 20.0 * state_tensor).to(values.dtype)
     return ExperimentData(
@@ -72,7 +72,8 @@ def inject_independent_state(data: ExperimentData, pred_len: int) -> ExperimentD
 def main() -> None:
     config = prepare_config()
     ctx = prepare(config)
-    data = inject_independent_state(ctx.data, config.pred_len)
+    direct = "--direct" in sys.argv
+    data = inject_independent_state(ctx.data, config.pred_len, direct=direct)
     split = ctx.split
     stats = target_stats(data, split.train, ctx.device)
     spec = config.section("experiments")["rq4"]
@@ -152,6 +153,13 @@ def main() -> None:
                 worst_link_weight=0.0,
                 parameters=trainable,
             )
+            if setting["fuse"]:
+                fuse_norm = sum(
+                    float(model.residual_decoders[link].physics_fuse.weight.norm())
+                    for link in model.links
+                    if model.residual_decoders[link].physics_fuse is not None
+                )
+                print("fuse_norm", name, seed, round(fuse_norm, 4))
             iid_metrics = evaluate(
                 model, make_loader(EpisodeDataset(data, test_iid), batch_size), ctx.device
             )
@@ -202,10 +210,13 @@ def main() -> None:
 def prepare_config():
     from sp_mlswm import load_config
 
-    return load_config(r"D:\1111\sp_mlswm\configs\optimized.json")
+    overrides = {"physics": {"private_epochs": 30}} if "--direct" in sys.argv else {}
+    return load_config(r"D:\1111\sp_mlswm\configs\optimized.json", overrides=overrides)
 
 
 if __name__ == "__main__":
     main()
+
+
 
 
