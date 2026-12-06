@@ -63,10 +63,6 @@ def main() -> None:
         "P2_permuted_physics": {"fuse": True, "mode": "permuted", "weights": base_weights},
         "P2_future_physics": {"fuse": True, "mode": "future", "weights": base_weights},
         "P2_random_features": {"fuse": True, "mode": "random", "weights": None},
-        "P2_monotone": {"fuse": False, "mode": "current", "weights": None, "monotone": True},
-        "P2_monotone_permuted": {"fuse": False, "mode": "permuted", "weights": None, "monotone": True},
-        "P2_monotone_future": {"fuse": False, "mode": "future", "weights": None, "monotone": True},
-        "P2_monotone_random": {"fuse": False, "mode": "random", "weights": None, "monotone": True},
     }
 
     results = {}
@@ -94,6 +90,7 @@ def main() -> None:
                 variant="sp_gated",
                 physics=True,
                 physics_fuse=setting["fuse"],
+                physics_control="none",
                 physics_mode=setting["mode"],
                 physics_monotone=setting.get("monotone", False),
             ).to(ctx.device)

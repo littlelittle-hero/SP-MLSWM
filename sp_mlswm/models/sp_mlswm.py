@@ -65,6 +65,7 @@ class SPMLSWM(nn.Module):
         physics: bool = False,
         physics_adaptive: bool = False,
         physics_fuse: bool = False,
+        physics_control: str = "none",
         physics_mode: str = "current",
         physics_prior: bool = False,
         physics_prior_mode: str = "current",
@@ -107,6 +108,7 @@ class SPMLSWM(nn.Module):
         self.physics = bool(physics)
         self.physics_adaptive = bool(physics_adaptive)
         self.physics_fuse = bool(physics_fuse)
+        self.physics_control = str(physics_control)
         self.physics_mode = str(physics_mode)
         self.physics_prior = bool(physics_prior)
         self.physics_prior_mode = str(physics_prior_mode)
@@ -462,6 +464,13 @@ class SPMLSWM(nn.Module):
             elif self.physics_mode == "future":
                 field = torch.roll(field, shifts=-PHYSICS_WINDOW, dims=-1)
             window = field[:, index, -PHYSICS_WINDOW:]
+            if self.physics_control == "older":
+                window = field[:, index, :PHYSICS_WINDOW]
+            elif self.physics_control == "shuffle":
+                order = torch.randperm(window.shape[0], device=window.device)
+                window = window[order]
+            elif self.physics_control == "random":
+                window = torch.randn_like(window)
             parts.append(window / scale)
         return torch.cat([part.flatten(start_dim=1) for part in parts], dim=-1)
 
@@ -676,6 +685,7 @@ def build_model(config, **overrides: Any) -> SPMLSWM:
         "physics": bool(model_settings.get("physics", False)),
         "physics_adaptive": bool(model_settings.get("physics_adaptive", False)),
         "physics_fuse": bool(model_settings.get("physics_fuse", False)),
+        "physics_control": str(model_settings.get("physics_control", "none")),
         "physics_mode": str(model_settings.get("physics_mode", "current")),
         "physics_prior": bool(model_settings.get("physics_prior", False)),
         "physics_prior_mode": str(model_settings.get("physics_prior_mode", "current")),
