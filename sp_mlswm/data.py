@@ -304,14 +304,42 @@ def _simulate_links(config: Config) -> dict[str, np.ndarray]:
                     1,
                 )
                 quality = np.clip(health ** QUALITY_NONLINEARITY[link_index], 0, 0.995)
-                capacity = np.clip(
-                    BASE_CAPACITY[link_index]
-                    * quality
-                    * (0.92 + 0.08 * private)
-                    * (1.0 - 0.10 * latent),
-                    0,
-                    10,
-                )
+                if sensor_augmented:
+                    snr_true = (
+                        BASE_SNR_DB[link_index]
+                        + 20.0 * health
+                        - 8.0 * private
+                        - 12.0 * PHYSICAL_SENSITIVITY[link_index] * common
+                        - 8.0 * latent
+                    )
+                    shannon = np.log2(1.0 + np.power(10.0, snr_true / 10.0))
+                    arrival_t = BASE_ARRIVAL_RATE[link_index] * (0.35 + 0.65 * common)
+                    service_t = np.maximum(health * 40.0, 1.0)
+                    backlog = np.zeros(steps, dtype=np.float32)
+                    for step in range(1, steps):
+                        backlog[step] = max(
+                            backlog[step - 1] + arrival_t[step - 1] - service_t[step - 1],
+                            0.0,
+                        )
+                    capacity = np.clip(
+                        np.minimum(
+                            BASE_CAPACITY[link_index]
+                            * quality
+                            * (0.92 + 0.08 * private)
+                            * (1.0 - 0.10 * latent),
+                            0.32 * shannon,
+                        ),
+                        0,
+                        10,
+                    )
+                else:
+                    capacity = np.clip(
+                        BASE_CAPACITY[link_index]
+                        * quality
+                        * (0.92 + 0.08 * private),
+                        0,
+                        10,
+                    )
                 outage = np.clip(
                     0.025
                     + 0.72 * common
@@ -326,6 +354,8 @@ def _simulate_links(config: Config) -> dict[str, np.ndarray]:
                     * (0.85 + 0.30 * private)
                     * (1.0 + 0.35 * latent)
                 )
+                if sensor_augmented:
+                    latency = latency * (1.0 + 0.004 * backlog)
                 # 特征列约定（供模型路由使用）：
                 # 0 health / 1 capacity / 2 outage / 3 latency  —— 链路特异观测量
                 # 4 private latent / 5 common latent(c_t) / 6,7 链路相位与频率
@@ -390,7 +420,7 @@ def _derive_physics(
             + 12.0 * PHYSICAL_SENSITIVITY[link] * common[:, link]
         )
         blockage[:, link] = np.clip(PHYSICAL_SENSITIVITY[link] * common[:, link], 0.0, 1.0)
-        service[:, link] = np.maximum(health[:, link] * 90.0, 1.0)
+        service[:, link] = np.maximum(health[:, link] * (40.0 if sensor is not None else 90.0), 1.0)
         arrival[:, link] = BASE_ARRIVAL_RATE[link] * (0.35 + 0.65 * common[:, link])
         queue[:, link, 0] = 2.0 + 5.0 * common[:, link, 0]
         for step in range(1, steps):
@@ -438,10 +468,15 @@ def build_dataset(config: Config) -> ExperimentData:
     signals = _simulate_links(config)
     values = signals["values"]
     episodes = values.shape[0]
+    sensor = (
+        signals.get("sensor")
+        if config.section("data").get("sensor_augmented", False)
+        else None
+    )
     return ExperimentData(
         values=torch.from_numpy(values),
         targets=torch.from_numpy(signals["targets"]),
         scenario=torch.from_numpy(signals["scenario"]),
         adjacency=torch.from_numpy(np.tile(ADJACENCY, (episodes, 1, 1))),
-        physics=_derive_physics(values, signals.get("sensor")),
+        physics=_derive_physics(values, sensor),
     )

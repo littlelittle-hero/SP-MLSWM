@@ -59,12 +59,10 @@ def main() -> None:
 
     settings = {
         "P2a_data_only": {"fuse": False, "mode": "current", "weights": None},
-        "P2_current": {"fuse": False, "mode": "current", "weights": base_weights},
         "P2_sensor": {"fuse": True, "mode": "current", "weights": base_weights},
-        "P2_sensor_permuted": {"fuse": True, "mode": "permuted", "weights": base_weights},
         "P2_sensor_random": {"fuse": True, "mode": "random", "weights": None},
-        "P2_monotone_sensor": {"fuse": False, "mode": "current", "weights": None, "monotone": True},
-        "P2_monotone_random": {"fuse": False, "mode": "random", "weights": None, "monotone": True},
+        "P2_bound_sensor": {"fuse": False, "mode": "current", "weights": None, "capacity_bound": True},
+        "P2_bound_random": {"fuse": False, "mode": "random", "weights": None, "capacity_bound": True},
     }
 
     results = {}
@@ -95,6 +93,7 @@ def main() -> None:
                 physics_mode=setting["mode"],
                 physics_fields=SENSOR_FIELDS,
                 physics_monotone=setting.get("monotone", False),
+                physics_capacity_bound=setting.get("capacity_bound", False),
             ).to(ctx.device)
             model.load_state_dict(warmup_state, strict=False)
             calibration = [

@@ -72,6 +72,8 @@ class SPMLSWM(nn.Module):
         physics_aux_weight: float = 0.1,
         physics_fields: tuple[str, ...] | list[str] | None = None,
         physics_monotone: bool = False,
+        physics_capacity_bound: bool = False,
+        physics_capacity_scale: float = 0.32,
         graph: bool = True,
         graph_zero_init: bool = False,
         scenario_gate: bool = False,
@@ -112,6 +114,8 @@ class SPMLSWM(nn.Module):
         self.physics_aux_weight = float(physics_aux_weight) if physics_aux else 0.0
         self.physics_fields = tuple(physics_fields) if physics_fields else PHYSICS_FIELDS
         self.physics_monotone = bool(physics_monotone)
+        self.physics_capacity_bound = bool(physics_capacity_bound)
+        self.physics_capacity_scale = float(physics_capacity_scale)
         self.physics_log_scale = (
             nn.Parameter(torch.full((1,), -1.6094379))
             if self.physics and self.physics_adaptive
@@ -388,6 +392,23 @@ class SPMLSWM(nn.Module):
         batch: dict[str, torch.Tensor],
     ) -> torch.Tensor:
         values = self._activate(self._calibrate(index, mean))
+        if self.physics_capacity_bound:
+            snr = self._physics_snr(batch, index)
+            if snr is not None:
+                bound = self.physics_capacity_scale * torch.log2(
+                    1.0 + torch.pow(10.0, snr.clamp(-20.0, 50.0) / 10.0)
+                )
+                values = torch.cat(
+                    (
+                        values[..., :1],
+                        torch.minimum(
+                            values[..., 1:2],
+                            bound.clamp(max=10.0).unsqueeze(-1).unsqueeze(-1),
+                        ),
+                        values[..., 2:],
+                    ),
+                    dim=-1,
+                )
         if not self.physics_monotone:
             return values
         snr = self._physics_snr(batch, index)
@@ -662,6 +683,8 @@ def build_model(config, **overrides: Any) -> SPMLSWM:
         "physics_aux_weight": float(model_settings.get("physics_aux_weight", 0.1)),
         "physics_fields": model_settings.get("physics_fields"),
         "physics_monotone": bool(model_settings.get("physics_monotone", False)),
+        "physics_capacity_bound": bool(model_settings.get("physics_capacity_bound", False)),
+        "physics_capacity_scale": float(model_settings.get("physics_capacity_scale", 0.32)),
         "link_output_affine": bool(model_settings.get("link_output_affine", False)),
         "shared_feature_indices": model_settings.get("shared_feature_indices"),
         "private_feature_indices": model_settings.get("private_feature_indices"),
