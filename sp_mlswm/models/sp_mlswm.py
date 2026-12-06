@@ -368,7 +368,9 @@ class SPMLSWM(nn.Module):
     def _physics_snr(self, batch: dict[str, torch.Tensor], index: int) -> torch.Tensor | None:
         """Observed SNR used by the hard monotonicity constraint."""
         source = batch.get("physics") or {}
-        field = source.get("snr_db")
+        field = source.get("sensor_snr")
+        if field is None:
+            field = source.get("snr_db")
         if field is None:
             return None
         if self.physics_mode == "permuted":
