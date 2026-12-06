@@ -28,6 +28,7 @@ Copy-Item main_tmp.pdf main.pdf -Force
 | `figures/` | architecture/experiment figures and author photos |
 | `make_tables.py` | regenerate tables from `../runs/*.json` |
 | `make_figures.py` | regenerate the architecture figure |
+| `make_fig_optimization.py` | regenerate Figure 5 (readable horizontal-bar version) |
 | `biographies_camera_ready.tex` | author biographies for the camera-ready version only |
 
 ## Camera-ready
