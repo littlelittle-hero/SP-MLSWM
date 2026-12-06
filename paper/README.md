@@ -1,46 +1,47 @@
 # Paper workspace (IEEE TNSM)
 
-Draft, tables and figures for the SP-MLSWM manuscript.
+Source, tables, and figures for:
+
+> **Probe-Verified Shared–Private Decoupling for Multi-Link Spectral Forecasting: A Controlled Study**
 
 ## Build
 
 ```powershell
-cd "D:\1111\paper"
-pdflatex main
-bibtex main
-pdflatex main
-pdflatex main
+cd paper
+pdflatex -jobname=main_tmp main.tex
+bibtex main_tmp
+pdflatex -jobname=main_tmp main.tex
+pdflatex -jobname=main_tmp main.tex
+Copy-Item main_tmp.pdf main.pdf -Force
 ```
 
-Output: `main.pdf` (currently 14 pages; TNSM allows 10 free pages plus paid pages up to 16).
+`main_tmp` is used to avoid Windows viewer locks on `main.pdf`.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `main.tex` | manuscript source (IEEEtran journal) |
-| `refs.bib` | bibliography (SCA-LLM entry is a placeholder; verify) |
-| `tables/*.tex` | generated tables from `../runs/*.json` (E1, per-target, optimization, probes, ablations, RQ3–RQ5, efficiency, robustness, backup case, real CSI anchor) |
-| `figures/` | architecture figure + experiment figures |
-| `make_tables.py` | regenerate tables from experiment JSON |
+| `main.pdf` | compiled manuscript |
+| `refs.bib` | bibliography (SCA-LLM is a complete citation) |
+| `tables/*.tex` | paper tables |
+| `figures/` | architecture/experiment figures and author photos |
+| `make_tables.py` | regenerate tables from `../runs/*.json` |
 | `make_figures.py` | regenerate the architecture figure |
-| `TNSM_SUBMISSION_PLAN.md` | strategy, required experiments, timeline, checklist |
-| `PUBLIC_DATA_PLAN.md` | public-dataset roadmap, field mapping, real-data pilot results |
-| `cover_letter.md` | cover letter template |
+| `biographies_camera_ready.tex` | author biographies for the camera-ready version only |
 
-## Regenerate assets
+## Camera-ready
 
-```powershell
-$py = "D:\SCA-LLM-main - 副本\.venv\Scripts\python.exe"
-& $py make_tables.py
-& $py make_figures.py
-```
+The submission version intentionally omits author biographies. For the
+camera-ready version, insert the contents of `biographies_camera_ready.tex`
+immediately after `\bibliography{refs}` in `main.tex`.
 
-## Status
+## Data and results
 
-- Results in the draft come from `runs/doc_validation.json`, `runs/comparison.json`,
-  `runs/premise_report.md` and `runs/optimization.md`.
-- Marked TODOs: author list, SCA-LLM citation, real-data section, multi-split results,
-  RQ3–RQ5 formal numbers, cover letter details.
-- Read `TNSM_SUBMISSION_PLAN.md` before submitting: the current evidence is not yet
-  sufficient for TNSM (synthetic-only, cross-scenario gap, physics neutral).
+- Result artifacts: `../runs/`, `../runs_multisplit/`, `../testbed/`
+- Public-data preparation: `../data_public/README.md`
+- Code: `../sp_mlswm/`
+- Repository: <https://github.com/littlelittle-hero/SP-MLSWM>
+
+Processed public data and checkpoints are not committed; see the repository
+README for preparation commands and exclusions.

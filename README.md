@@ -105,8 +105,8 @@ licenses and cite the dataset providers.
 
 ## Citation
 
-If you use this code or benchmark, please cite the paper (BibTeX will be added
-after publication). A placeholder `CITATION.cff` is included.
+If you use this code or benchmark, please cite the paper. See `CITATION.cff`
+for the author list and repository metadata.
 
 ## Provenance and license
 
