@@ -9,6 +9,22 @@ from __future__ import annotations
 import torch
 from torch import nn
 
+# Observed physical covariates used by the private physics branch.  Only the
+# most recent PHYSICS_WINDOW steps are used, so the encoder never sees future
+# targets.
+PHYSICS_FIELDS = (
+    "snr_db",
+    "path_loss_db",
+    "queue_backlog",
+    "service_rate",
+    "arrival_rate",
+    "packet_loss",
+    "tx_power_dbm",
+    "noise_floor_dbm",
+)
+PHYSICS_SCALES = (50.0, 250.0, 500.0, 200.0, 100.0, 1.0, 50.0, 100.0)
+PHYSICS_WINDOW = 3
+
 
 class LinkAdapter(nn.Module):
     """把原始特征投影到隐空间（共享输入与私有输入各有一套）。"""
@@ -175,12 +191,17 @@ class TaskDecoder(nn.Module):
 
 
 class PrivateResidualDecoder(nn.Module):
-    """私有残差解码器；``physics=True`` 时额外挂 5 个私有物理头。
+    """私有残差解码器；``physics=True`` 时额外挂 5 个私有物理头。"""
 
-    任务头零初始化，保证训练起点等价于"纯共享基座"（图/残差消融的前提）。
-    """
-
-    def __init__(self, hidden: int, pred_len: int, dropout: float, physics: bool) -> None:
+    def __init__(
+        self,
+        hidden: int,
+        pred_len: int,
+        dropout: float,
+        physics: bool,
+        physics_fuse: bool = False,
+        physics_dim: int = 24,
+    ) -> None:
         super().__init__()
         self.pred_len = pred_len
         self.physics = bool(physics)
@@ -195,12 +216,33 @@ class PrivateResidualDecoder(nn.Module):
         for layer in (self.task_mean, self.task_logvar):
             nn.init.zeros_(layer.weight)
             nn.init.zeros_(layer.bias)
+        if physics_fuse:
+            self.physics_encoder = nn.Sequential(
+                nn.Linear(physics_dim, hidden),
+                nn.GELU(),
+                nn.Linear(hidden, hidden // 2),
+            )
+            self.physics_fuse = nn.Linear(hidden + hidden // 2, hidden)
+            nn.init.zeros_(self.physics_fuse.weight)
+            nn.init.zeros_(self.physics_fuse.bias)
+        else:
+            self.physics_encoder = None
+            self.physics_fuse = None
         if self.physics:
             self.physics_mean = nn.Linear(hidden, pred_len * 5)
             self.physics_logvar = nn.Linear(hidden, pred_len * 5)
 
-    def forward(self, values: torch.Tensor) -> dict[str, torch.Tensor]:
+    def forward(
+        self,
+        values: torch.Tensor,
+        physics: torch.Tensor | None = None,
+    ) -> dict[str, torch.Tensor]:
         hidden = self.trunk(values)
+        if self.physics_fuse is not None and physics is not None:
+            physics_embedding = self.physics_encoder(physics)
+            hidden = hidden + self.physics_fuse(
+                torch.cat((hidden, physics_embedding), dim=-1)
+            )
         output = {
             "task_mean": self.task_mean(hidden).reshape(-1, self.pred_len, 4),
             "task_logvar": self.task_logvar(hidden).reshape(-1, self.pred_len, 4),

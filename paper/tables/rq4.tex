@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{RQ4: private physics constraints (P2a: data only; P2: data + physics). Residual is the weighted physical residual.}
+\caption{RQ4: private physics coupling (P2a: data only; P2: side-head physics penalty; P2-private: observed physics covariates fused into the private branch). Residual is the weighted physical residual.}
 \label{tab:rq4}
 \small
 \resizebox{\columnwidth}{!}{%
@@ -10,7 +10,8 @@ Setting & IID & Cross-scenario & Few-shot & Residual \\
 \midrule
 P2a & 0.0378 & 0.1260 & 0.1199 & n/a \\
 P2 & 0.0397 & 0.1298 & 0.1240 & 0.164 \\
+P2-private & \textbf{0.0290} & \textbf{0.1041} & \textbf{0.0994} & \textbf{0.154} \\
 \bottomrule
 \end{tabular}}
-\vspace{2pt}\parbox{0.95\columnwidth}{\footnotesize P2a does not train the physics heads; its residual is n/a and is not a violation baseline.}
+\vspace{2pt}\parbox{0.95\columnwidth}{\footnotesize P2a does not train the physics heads; its residual is n/a. P2-private fuses observed physics covariates into the private decoder with zero-initialized fusion.}
 \end{table}

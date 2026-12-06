@@ -23,6 +23,9 @@ import torch
 from torch import nn
 
 from .layers import (
+    PHYSICS_FIELDS,
+    PHYSICS_SCALES,
+    PHYSICS_WINDOW,
     GatedGraphLayer,
     HybridTemporalEncoder,
     LinkAdapter,
@@ -58,6 +61,7 @@ class SPMLSWM(nn.Module):
         temporal: str = "spectral",
         physics: bool = False,
         physics_adaptive: bool = False,
+        physics_fuse: bool = False,
         graph: bool = True,
         graph_zero_init: bool = False,
         scenario_gate: bool = False,
@@ -90,6 +94,7 @@ class SPMLSWM(nn.Module):
         self.pooling = pooling
         self.physics = bool(physics)
         self.physics_adaptive = bool(physics_adaptive)
+        self.physics_fuse = bool(physics_fuse)
         self.physics_log_scale = (
             nn.Parameter(torch.full((1,), -1.6094379))
             if self.physics and self.physics_adaptive
@@ -267,7 +272,14 @@ class SPMLSWM(nn.Module):
         if variant == "sp_gated":
             self.residual_decoders = nn.ModuleDict(
                 {
-                    link: PrivateResidualDecoder(hidden, pred_len, dropout, physics)
+                    link: PrivateResidualDecoder(
+                        hidden,
+                        pred_len,
+                        dropout,
+                        physics,
+                        physics_fuse=physics_fuse,
+                        physics_dim=len(PHYSICS_FIELDS) * PHYSICS_WINDOW,
+                    )
                     for link in self.links
                 }
             )
@@ -342,6 +354,24 @@ class SPMLSWM(nn.Module):
         return self.private_fusion[link](
             torch.cat((adapted, recurrent.mean(dim=1)), dim=-1)
         )
+
+    def _physics_features(
+        self,
+        batch: dict[str, torch.Tensor],
+        index: int,
+    ) -> torch.Tensor | None:
+        """Most recent observed physics covariates for one private link."""
+        if not self.physics_fuse:
+            return None
+        source = batch.get("physics") or {}
+        parts = []
+        for name, scale in zip(PHYSICS_FIELDS, PHYSICS_SCALES):
+            field = source.get(name)
+            if field is None:
+                return None
+            window = field[:, index, -PHYSICS_WINDOW:]
+            parts.append(window / scale)
+        return torch.cat([part.flatten(start_dim=1) for part in parts], dim=-1)
 
     def forward(self, batch: dict[str, torch.Tensor]) -> dict[str, Any]:
         shared_tokens = []
@@ -443,7 +473,10 @@ class SPMLSWM(nn.Module):
                     logvar = logvar + gate * private_logvar
                     entry["private_gate"] = gate.squeeze(-1)
                 if self.variant == "sp_gated":
-                    residual = self.residual_decoders[link](decoder_tokens[:, index])
+                    residual = self.residual_decoders[link](
+                        decoder_tokens[:, index],
+                        self._physics_features(batch, index),
+                    )
                     gate = self.residual_scale * torch.sigmoid(
                         self.residual_gates[link](decoder_tokens[:, index])
                     ).unsqueeze(-1)
@@ -509,6 +542,7 @@ def build_model(config, **overrides: Any) -> SPMLSWM:
         "scenario_gate": bool(model_settings.get("scenario_gate", False)),
         "physics": bool(model_settings.get("physics", False)),
         "physics_adaptive": bool(model_settings.get("physics_adaptive", False)),
+        "physics_fuse": bool(model_settings.get("physics_fuse", False)),
         "link_output_affine": bool(model_settings.get("link_output_affine", False)),
         "shared_feature_indices": model_settings.get("shared_feature_indices"),
         "private_feature_indices": model_settings.get("private_feature_indices"),
