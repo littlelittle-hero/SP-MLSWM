@@ -62,6 +62,7 @@ class SPMLSWM(nn.Module):
         physics: bool = False,
         physics_adaptive: bool = False,
         physics_fuse: bool = False,
+        physics_mode: str = "current",
         graph: bool = True,
         graph_zero_init: bool = False,
         scenario_gate: bool = False,
@@ -95,6 +96,7 @@ class SPMLSWM(nn.Module):
         self.physics = bool(physics)
         self.physics_adaptive = bool(physics_adaptive)
         self.physics_fuse = bool(physics_fuse)
+        self.physics_mode = str(physics_mode)
         self.physics_log_scale = (
             nn.Parameter(torch.full((1,), -1.6094379))
             if self.physics and self.physics_adaptive
@@ -364,11 +366,26 @@ class SPMLSWM(nn.Module):
         if not self.physics_fuse:
             return None
         source = batch.get("physics") or {}
+        first = next(iter(source.values()), None)
+        if first is None:
+            return None
+        batch_size = first.shape[0]
+        if self.physics_mode == "random":
+            return torch.randn(
+                batch_size,
+                len(PHYSICS_FIELDS) * PHYSICS_WINDOW,
+                device=first.device,
+                dtype=first.dtype,
+            )
         parts = []
         for name, scale in zip(PHYSICS_FIELDS, PHYSICS_SCALES):
             field = source.get(name)
             if field is None:
                 return None
+            if self.physics_mode == "permuted":
+                field = torch.roll(field, shifts=1, dims=0)
+            elif self.physics_mode == "future":
+                field = torch.roll(field, shifts=-PHYSICS_WINDOW, dims=-1)
             window = field[:, index, -PHYSICS_WINDOW:]
             parts.append(window / scale)
         return torch.cat([part.flatten(start_dim=1) for part in parts], dim=-1)
@@ -543,6 +560,7 @@ def build_model(config, **overrides: Any) -> SPMLSWM:
         "physics": bool(model_settings.get("physics", False)),
         "physics_adaptive": bool(model_settings.get("physics_adaptive", False)),
         "physics_fuse": bool(model_settings.get("physics_fuse", False)),
+        "physics_mode": str(model_settings.get("physics_mode", "current")),
         "link_output_affine": bool(model_settings.get("link_output_affine", False)),
         "shared_feature_indices": model_settings.get("shared_feature_indices"),
         "private_feature_indices": model_settings.get("private_feature_indices"),

@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{RQ4: private physics coupling (P2a: data only; P2: side-head physics penalty; P2-private: observed physics covariates fused into the private branch). Residual is the weighted physical residual.}
+\caption{RQ4: physics-to-private fusion and controls (P2a: data only; P2: side-head penalty; P2-private: observed covariates; permuted/future/random: controls). Residual is the weighted physical residual.}
 \label{tab:rq4}
 \small
 \resizebox{\columnwidth}{!}{%
@@ -10,8 +10,11 @@ Setting & IID & Cross-scenario & Few-shot & Residual \\
 \midrule
 P2a & 0.0378 & 0.1260 & 0.1199 & n/a \\
 P2 & 0.0397 & 0.1298 & 0.1240 & 0.164 \\
-P2-private & \textbf{0.0290} & \textbf{0.1041} & \textbf{0.0994} & \textbf{0.154} \\
+P2-private & 0.0290 & 0.1041 & 0.0994 & 0.154 \\
+P2-permuted & 0.0295 & 0.1050 & 0.1007 & 0.148 \\
+P2-future & 0.0292 & 0.1035 & 0.0989 & 0.148 \\
+P2-random & \textbf{0.0251} & \textbf{0.1022} & \textbf{0.0961} & n/a \\
 \bottomrule
 \end{tabular}}
-\vspace{2pt}\parbox{0.95\columnwidth}{\footnotesize P2a does not train the physics heads; its residual is n/a. P2-private fuses observed physics covariates into the private decoder with zero-initialized fusion.}
+\vspace{2pt}\parbox{0.95\columnwidth}{\footnotesize Permuted, future-shifted, and random-feature controls match or beat the real physics covariates, so the fusion gain is not physics-specific. P2a/P2-random do not train physics heads; residual is n/a.}
 \end{table}

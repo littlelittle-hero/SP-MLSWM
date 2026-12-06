@@ -57,9 +57,12 @@ def main() -> None:
     base_weights = ctx.physics_weights()
 
     settings = {
-        "P2a_data_only": {"fuse": False, "weights": None},
-        "P2_current": {"fuse": False, "weights": base_weights},
-        "P2_private_physics": {"fuse": True, "weights": base_weights},
+        "P2a_data_only": {"fuse": False, "mode": "current", "weights": None},
+        "P2_current": {"fuse": False, "mode": "current", "weights": base_weights},
+        "P2_private_physics": {"fuse": True, "mode": "current", "weights": base_weights},
+        "P2_permuted_physics": {"fuse": True, "mode": "permuted", "weights": base_weights},
+        "P2_future_physics": {"fuse": True, "mode": "future", "weights": base_weights},
+        "P2_random_features": {"fuse": True, "mode": "random", "weights": None},
     }
 
     results = {}
@@ -87,6 +90,7 @@ def main() -> None:
                 variant="sp_gated",
                 physics=True,
                 physics_fuse=setting["fuse"],
+                physics_mode=setting["mode"],
             ).to(ctx.device)
             model.load_state_dict(warmup_state, strict=False)
             calibration = [
