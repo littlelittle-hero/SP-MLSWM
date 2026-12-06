@@ -65,6 +65,8 @@ class SPMLSWM(nn.Module):
         physics_mode: str = "current",
         physics_prior: bool = False,
         physics_prior_mode: str = "current",
+        physics_aux: bool = False,
+        physics_aux_weight: float = 0.1,
         graph: bool = True,
         graph_zero_init: bool = False,
         scenario_gate: bool = False,
@@ -101,6 +103,8 @@ class SPMLSWM(nn.Module):
         self.physics_mode = str(physics_mode)
         self.physics_prior = bool(physics_prior)
         self.physics_prior_mode = str(physics_prior_mode)
+        self.physics_aux = bool(physics_aux)
+        self.physics_aux_weight = float(physics_aux_weight) if physics_aux else 0.0
         self.physics_log_scale = (
             nn.Parameter(torch.full((1,), -1.6094379))
             if self.physics and self.physics_adaptive
@@ -286,6 +290,7 @@ class SPMLSWM(nn.Module):
                         physics_fuse=physics_fuse,
                         physics_dim=len(PHYSICS_FIELDS) * PHYSICS_WINDOW,
                         physics_prior=physics_prior,
+                        physics_aux=physics_aux,
                     )
                     for link in self.links
                 }
@@ -549,6 +554,8 @@ class SPMLSWM(nn.Module):
                             "mean": residual["physics_mean"],
                             "log_variance": residual["physics_logvar"],
                         }
+                    if "physics_aux" in residual:
+                        entry["physics_aux"] = residual["physics_aux"]
                 outputs[link] = {
                     "mean": self._activate(self._calibrate(index, mean)),
                     "log_variance": logvar.clamp(-8, 4),
@@ -607,6 +614,8 @@ def build_model(config, **overrides: Any) -> SPMLSWM:
         "physics_mode": str(model_settings.get("physics_mode", "current")),
         "physics_prior": bool(model_settings.get("physics_prior", False)),
         "physics_prior_mode": str(model_settings.get("physics_prior_mode", "current")),
+        "physics_aux": bool(model_settings.get("physics_aux", False)),
+        "physics_aux_weight": float(model_settings.get("physics_aux_weight", 0.1)),
         "link_output_affine": bool(model_settings.get("link_output_affine", False)),
         "shared_feature_indices": model_settings.get("shared_feature_indices"),
         "private_feature_indices": model_settings.get("private_feature_indices"),

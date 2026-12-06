@@ -50,6 +50,14 @@ def run_epoch(
             output = model(batch)
             losses = gaussian_nll(output, batch["targets"], mean, std, selected)
             loss = losses.mean()
+            aux_weight = float(getattr(model, "physics_aux_weight", 0.0))
+            if aux_weight > 0:
+                aux = [output["links"][link].get("physics_aux") for link in model.links]
+                if all(item is not None for item in aux):
+                    aux = torch.stack(aux, dim=1)
+                    loss = loss + aux_weight * torch.nn.functional.mse_loss(
+                        aux, batch["targets"]
+                    )
             if weights is not None and getattr(model, "physics", False):
                 physics = physics_loss(output, batch, weights, selected)
                 if getattr(model, "physics_log_scale", None) is not None:

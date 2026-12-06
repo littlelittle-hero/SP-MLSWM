@@ -202,6 +202,7 @@ class PrivateResidualDecoder(nn.Module):
         physics_fuse: bool = False,
         physics_dim: int = 24,
         physics_prior: bool = False,
+        physics_aux: bool = False,
     ) -> None:
         super().__init__()
         self.pred_len = pred_len
@@ -226,9 +227,13 @@ class PrivateResidualDecoder(nn.Module):
             self.physics_fuse = nn.Linear(hidden + hidden // 2, hidden)
             nn.init.zeros_(self.physics_fuse.weight)
             nn.init.zeros_(self.physics_fuse.bias)
+            self.physics_aux_head = (
+                nn.Linear(hidden // 2, pred_len * 4) if physics_aux else None
+            )
         else:
             self.physics_encoder = None
             self.physics_fuse = None
+            self.physics_aux_head = None
         if physics_prior:
             self.prior_scale = nn.Parameter(torch.ones(4))
             self.prior_bias = nn.Parameter(torch.zeros(4))
@@ -253,6 +258,13 @@ class PrivateResidualDecoder(nn.Module):
             hidden = hidden + self.physics_fuse(
                 torch.cat((hidden, physics_embedding), dim=-1)
             )
+            aux = (
+                self.physics_aux_head(physics_embedding).reshape(-1, self.pred_len, 4)
+                if self.physics_aux_head is not None
+                else None
+            )
+        else:
+            aux = None
         data_mean = self.task_mean(hidden).reshape(-1, self.pred_len, 4)
         if self.prior_gate is not None and prior is not None:
             scaled = prior * self.prior_scale + self.prior_bias
@@ -262,6 +274,8 @@ class PrivateResidualDecoder(nn.Module):
             "task_mean": data_mean,
             "task_logvar": self.task_logvar(hidden).reshape(-1, self.pred_len, 4),
         }
+        if aux is not None:
+            output["physics_aux"] = aux
         if self.physics:
             raw = self.physics_mean(hidden).reshape(-1, self.pred_len, 5)
             output["physics_mean"] = torch.stack(
