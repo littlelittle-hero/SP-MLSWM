@@ -201,6 +201,7 @@ class PrivateResidualDecoder(nn.Module):
         physics: bool,
         physics_fuse: bool = False,
         physics_dim: int = 24,
+        physics_prior: bool = False,
     ) -> None:
         super().__init__()
         self.pred_len = pred_len
@@ -228,6 +229,14 @@ class PrivateResidualDecoder(nn.Module):
         else:
             self.physics_encoder = None
             self.physics_fuse = None
+        if physics_prior:
+            self.prior_scale = nn.Parameter(torch.ones(4))
+            self.prior_bias = nn.Parameter(torch.zeros(4))
+            self.prior_gate = nn.Parameter(torch.tensor(-2.0))
+        else:
+            self.prior_scale = None
+            self.prior_bias = None
+            self.prior_gate = None
         if self.physics:
             self.physics_mean = nn.Linear(hidden, pred_len * 5)
             self.physics_logvar = nn.Linear(hidden, pred_len * 5)
@@ -236,6 +245,7 @@ class PrivateResidualDecoder(nn.Module):
         self,
         values: torch.Tensor,
         physics: torch.Tensor | None = None,
+        prior: torch.Tensor | None = None,
     ) -> dict[str, torch.Tensor]:
         hidden = self.trunk(values)
         if self.physics_fuse is not None and physics is not None:
@@ -243,8 +253,13 @@ class PrivateResidualDecoder(nn.Module):
             hidden = hidden + self.physics_fuse(
                 torch.cat((hidden, physics_embedding), dim=-1)
             )
+        data_mean = self.task_mean(hidden).reshape(-1, self.pred_len, 4)
+        if self.prior_gate is not None and prior is not None:
+            scaled = prior * self.prior_scale + self.prior_bias
+            gate = torch.sigmoid(self.prior_gate)
+            data_mean = data_mean + gate * (scaled - data_mean)
         output = {
-            "task_mean": self.task_mean(hidden).reshape(-1, self.pred_len, 4),
+            "task_mean": data_mean,
             "task_logvar": self.task_logvar(hidden).reshape(-1, self.pred_len, 4),
         }
         if self.physics:

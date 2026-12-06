@@ -63,6 +63,8 @@ class SPMLSWM(nn.Module):
         physics_adaptive: bool = False,
         physics_fuse: bool = False,
         physics_mode: str = "current",
+        physics_prior: bool = False,
+        physics_prior_mode: str = "current",
         graph: bool = True,
         graph_zero_init: bool = False,
         scenario_gate: bool = False,
@@ -97,6 +99,8 @@ class SPMLSWM(nn.Module):
         self.physics_adaptive = bool(physics_adaptive)
         self.physics_fuse = bool(physics_fuse)
         self.physics_mode = str(physics_mode)
+        self.physics_prior = bool(physics_prior)
+        self.physics_prior_mode = str(physics_prior_mode)
         self.physics_log_scale = (
             nn.Parameter(torch.full((1,), -1.6094379))
             if self.physics and self.physics_adaptive
@@ -281,6 +285,7 @@ class SPMLSWM(nn.Module):
                         physics,
                         physics_fuse=physics_fuse,
                         physics_dim=len(PHYSICS_FIELDS) * PHYSICS_WINDOW,
+                        physics_prior=physics_prior,
                     )
                     for link in self.links
                 }
@@ -390,6 +395,44 @@ class SPMLSWM(nn.Module):
             parts.append(window / scale)
         return torch.cat([part.flatten(start_dim=1) for part in parts], dim=-1)
 
+    def _physics_prior(
+        self,
+        batch: dict[str, torch.Tensor],
+        index: int,
+    ) -> torch.Tensor | None:
+        """Fixed physics prior for quality/capacity/outage/latency."""
+        if not self.physics_prior:
+            return None
+        source = batch.get("physics") or {}
+        required = ("snr_db", "queue_backlog", "service_rate")
+        if any(name not in source for name in required):
+            return None
+        snr = source["snr_db"][:, index, -1].clamp(-20.0, 50.0)
+        queue = source["queue_backlog"][:, index, -1].clamp_min(0.0)
+        service = source["service_rate"][:, index, -1].clamp_min(1.0)
+        if self.physics_prior_mode == "permuted":
+            snr = torch.roll(snr, shifts=1, dims=0)
+            queue = torch.roll(queue, shifts=1, dims=0)
+            service = torch.roll(service, shifts=1, dims=0)
+        elif self.physics_prior_mode == "future":
+            snr = torch.roll(snr, shifts=-1, dims=0)
+            queue = torch.roll(queue, shifts=-1, dims=0)
+            service = torch.roll(service, shifts=-1, dims=0)
+        elif self.physics_prior_mode == "random":
+            return torch.randn(
+                snr.shape[0],
+                self.pred_len,
+                4,
+                device=snr.device,
+                dtype=snr.dtype,
+            )
+        quality = torch.sigmoid((snr - 15.0) / 10.0)
+        capacity = torch.log2(1.0 + torch.pow(10.0, snr / 10.0)).clamp(max=10.0) / 10.0
+        outage = torch.sigmoid((10.0 - snr) / 5.0)
+        latency = (queue / (service + 1.0)).clamp(0.0, 5.0) / 5.0
+        prior = torch.stack((quality, capacity, outage, latency), dim=-1)
+        return prior.unsqueeze(1).expand(-1, self.pred_len, -1)
+
     def forward(self, batch: dict[str, torch.Tensor]) -> dict[str, Any]:
         shared_tokens = []
         private_tokens = []
@@ -493,6 +536,7 @@ class SPMLSWM(nn.Module):
                     residual = self.residual_decoders[link](
                         decoder_tokens[:, index],
                         self._physics_features(batch, index),
+                        self._physics_prior(batch, index),
                     )
                     gate = self.residual_scale * torch.sigmoid(
                         self.residual_gates[link](decoder_tokens[:, index])
@@ -561,6 +605,8 @@ def build_model(config, **overrides: Any) -> SPMLSWM:
         "physics_adaptive": bool(model_settings.get("physics_adaptive", False)),
         "physics_fuse": bool(model_settings.get("physics_fuse", False)),
         "physics_mode": str(model_settings.get("physics_mode", "current")),
+        "physics_prior": bool(model_settings.get("physics_prior", False)),
+        "physics_prior_mode": str(model_settings.get("physics_prior_mode", "current")),
         "link_output_affine": bool(model_settings.get("link_output_affine", False)),
         "shared_feature_indices": model_settings.get("shared_feature_indices"),
         "private_feature_indices": model_settings.get("private_feature_indices"),
