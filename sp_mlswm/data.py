@@ -250,6 +250,8 @@ def _simulate_links(config: Config) -> dict[str, np.ndarray]:
 
     values = np.zeros((num_episodes, links_count, seq_len, feature_size), dtype=np.float32)
     targets = np.zeros((num_episodes, links_count, pred_len, 4), dtype=np.float32)
+    sensor_augmented = bool(settings.get("sensor_augmented", False))
+    sensor = np.zeros((num_episodes, links_count, steps), dtype=np.float32)
     scenario_ids = np.zeros(num_episodes, dtype=np.int64)
 
     episode = 0
@@ -289,6 +291,13 @@ def _simulate_links(config: Config) -> dict[str, np.ndarray]:
                     1,
                 ).astype(np.float32)
                 common_health = 1 - DEGRADATION_SENSITIVITY[link_index] * common
+                latent = np.zeros(steps, dtype=np.float32)
+                if sensor_augmented:
+                    latent[0] = rng.normal(0.0, 0.35)
+                    for step in range(1, steps):
+                        latent[step] = 0.85 * latent[step - 1] + 0.25 * rng.normal()
+                    latent = np.clip(latent, -2.0, 2.0)
+                    sensor[episode, link_index] = latent
                 health = np.clip(
                     common_share * common_health + private_share * (1 - private_share * private),
                     0,
@@ -296,12 +305,18 @@ def _simulate_links(config: Config) -> dict[str, np.ndarray]:
                 )
                 quality = np.clip(health ** QUALITY_NONLINEARITY[link_index], 0, 0.995)
                 capacity = np.clip(
-                    BASE_CAPACITY[link_index] * quality * (0.92 + 0.08 * private), 0, 10
+                    BASE_CAPACITY[link_index]
+                    * quality
+                    * (0.92 + 0.08 * private)
+                    * (1.0 - 0.10 * latent),
+                    0,
+                    10,
                 )
                 outage = np.clip(
                     0.025
                     + 0.72 * common
-                    + 0.10 * private * DEGRADATION_SENSITIVITY[link_index],
+                    + 0.10 * private * DEGRADATION_SENSITIVITY[link_index]
+                    + 0.08 * latent,
                     0,
                     0.98,
                 )
@@ -309,6 +324,7 @@ def _simulate_links(config: Config) -> dict[str, np.ndarray]:
                     BASE_LATENCY[link_index]
                     * (1 + 2.8 * common * DEGRADATION_SENSITIVITY[link_index])
                     * (0.85 + 0.30 * private)
+                    * (1.0 + 0.35 * latent)
                 )
                 # 特征列约定（供模型路由使用）：
                 # 0 health / 1 capacity / 2 outage / 3 latency  —— 链路特异观测量
@@ -335,10 +351,18 @@ def _simulate_links(config: Config) -> dict[str, np.ndarray]:
                     axis=-1,
                 )
             episode += 1
-    return {"values": values, "targets": targets, "scenario": scenario_ids}
+    return {
+        "values": values,
+        "targets": targets,
+        "scenario": scenario_ids,
+        "sensor": sensor,
+    }
 
 
-def _derive_physics(values: np.ndarray) -> dict[str, torch.Tensor]:
+def _derive_physics(
+    values: np.ndarray,
+    sensor: np.ndarray | None = None,
+) -> dict[str, torch.Tensor]:
     """由基础信号派生 10 个物理观测量（SNR/路径损耗/队列/丢包…），供物理约束使用。"""
     common = values[..., 5]
     private = values[..., 4]
@@ -384,7 +408,7 @@ def _derive_physics(values: np.ndarray) -> dict[str, torch.Tensor]:
             np.broadcast_to(array[None, :, None], (episodes, links, steps)).copy()
         )
 
-    return {
+    payload = {
         "snr_db": torch.from_numpy(snr),
         "path_loss_db": torch.from_numpy(path_loss),
         "blockage": torch.from_numpy(blockage),
@@ -396,6 +420,17 @@ def _derive_physics(values: np.ndarray) -> dict[str, torch.Tensor]:
         "tx_power_dbm": constant(TX_POWER_DBM),
         "noise_floor_dbm": constant(NOISE_FLOOR_DBM),
     }
+    if sensor is not None:
+        observed = sensor[:, :, :steps]
+        noise = np.random.default_rng(2026).normal(0.0, 0.05, observed.shape)
+        payload["sensor_load"] = torch.from_numpy((observed + noise).astype(np.float32))
+        payload["sensor_snr"] = torch.from_numpy(
+            (snr - 8.0 * observed + 0.4 * noise).astype(np.float32)
+        )
+        payload["sensor_queue"] = torch.from_numpy(
+            (queue + 60.0 * np.maximum(observed, 0.0) + 20.0 * noise).astype(np.float32)
+        )
+    return payload
 
 
 def build_dataset(config: Config) -> ExperimentData:
@@ -408,5 +443,5 @@ def build_dataset(config: Config) -> ExperimentData:
         targets=torch.from_numpy(signals["targets"]),
         scenario=torch.from_numpy(signals["scenario"]),
         adjacency=torch.from_numpy(np.tile(ADJACENCY, (episodes, 1, 1))),
-        physics=_derive_physics(values),
+        physics=_derive_physics(values, signals.get("sensor")),
     )

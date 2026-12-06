@@ -25,7 +25,10 @@ from torch import nn
 from .layers import (
     PHYSICS_FIELDS,
     PHYSICS_SCALES,
+    PHYSICS_SCALE_MAP,
     PHYSICS_WINDOW,
+    SENSOR_FIELDS,
+    SENSOR_SCALE_MAP,
     GatedGraphLayer,
     HybridTemporalEncoder,
     LinkAdapter,
@@ -67,6 +70,7 @@ class SPMLSWM(nn.Module):
         physics_prior_mode: str = "current",
         physics_aux: bool = False,
         physics_aux_weight: float = 0.1,
+        physics_fields: tuple[str, ...] | list[str] | None = None,
         physics_monotone: bool = False,
         graph: bool = True,
         graph_zero_init: bool = False,
@@ -106,6 +110,7 @@ class SPMLSWM(nn.Module):
         self.physics_prior_mode = str(physics_prior_mode)
         self.physics_aux = bool(physics_aux)
         self.physics_aux_weight = float(physics_aux_weight) if physics_aux else 0.0
+        self.physics_fields = tuple(physics_fields) if physics_fields else PHYSICS_FIELDS
         self.physics_monotone = bool(physics_monotone)
         self.physics_log_scale = (
             nn.Parameter(torch.full((1,), -1.6094379))
@@ -290,7 +295,7 @@ class SPMLSWM(nn.Module):
                         dropout,
                         physics,
                         physics_fuse=physics_fuse,
-                        physics_dim=len(PHYSICS_FIELDS) * PHYSICS_WINDOW,
+                        physics_dim=len(self.physics_fields) * PHYSICS_WINDOW,
                         physics_prior=physics_prior,
                         physics_aux=physics_aux,
                     )
@@ -419,15 +424,16 @@ class SPMLSWM(nn.Module):
         if self.physics_mode == "random":
             return torch.randn(
                 batch_size,
-                len(PHYSICS_FIELDS) * PHYSICS_WINDOW,
+                len(self.physics_fields) * PHYSICS_WINDOW,
                 device=first.device,
                 dtype=first.dtype,
             )
         parts = []
-        for name, scale in zip(PHYSICS_FIELDS, PHYSICS_SCALES):
+        for name in self.physics_fields:
             field = source.get(name)
             if field is None:
                 return None
+            scale = SENSOR_SCALE_MAP.get(name, PHYSICS_SCALE_MAP.get(name, 1.0))
             if self.physics_mode == "permuted":
                 field = torch.roll(field, shifts=1, dims=0)
             elif self.physics_mode == "future":
@@ -652,6 +658,7 @@ def build_model(config, **overrides: Any) -> SPMLSWM:
         "physics_prior_mode": str(model_settings.get("physics_prior_mode", "current")),
         "physics_aux": bool(model_settings.get("physics_aux", False)),
         "physics_aux_weight": float(model_settings.get("physics_aux_weight", 0.1)),
+        "physics_fields": model_settings.get("physics_fields"),
         "physics_monotone": bool(model_settings.get("physics_monotone", False)),
         "link_output_affine": bool(model_settings.get("link_output_affine", False)),
         "shared_feature_indices": model_settings.get("shared_feature_indices"),
