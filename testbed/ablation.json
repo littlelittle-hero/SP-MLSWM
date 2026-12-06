@@ -1,0 +1,86 @@
+{
+  "summary": {
+    "full": {
+      "mean": 0.3658592339483739,
+      "std": 0.006893219486162386,
+      "seeds": 3
+    },
+    "no_private": {
+      "mean": 0.7514455661218123,
+      "std": 0.002730847987892789,
+      "seeds": 3
+    },
+    "leak": {
+      "mean": 0.3557657349809294,
+      "std": 0.004503579651676592,
+      "seeds": 3
+    },
+    "private_fusion": {
+      "mean": 0.38714612748915883,
+      "std": 0.011708912133569695,
+      "seeds": 3
+    }
+  },
+  "rows": [
+    {
+      "variant": "full",
+      "seed": 42,
+      "nmse": 0.35856950131711274
+    },
+    {
+      "variant": "full",
+      "seed": 43,
+      "nmse": 0.36389878484467625
+    },
+    {
+      "variant": "full",
+      "seed": 44,
+      "nmse": 0.3751094156833326
+    },
+    {
+      "variant": "no_private",
+      "seed": 42,
+      "nmse": 0.7488864356812549
+    },
+    {
+      "variant": "no_private",
+      "seed": 43,
+      "nmse": 0.7502202491810649
+    },
+    {
+      "variant": "no_private",
+      "seed": 44,
+      "nmse": 0.755230013503117
+    },
+    {
+      "variant": "leak",
+      "seed": 42,
+      "nmse": 0.35995203147209165
+    },
+    {
+      "variant": "leak",
+      "seed": 43,
+      "nmse": 0.3578294528366986
+    },
+    {
+      "variant": "leak",
+      "seed": 44,
+      "nmse": 0.349515720633998
+    },
+    {
+      "variant": "private_fusion",
+      "seed": 42,
+      "nmse": 0.37304884341145883
+    },
+    {
+      "variant": "private_fusion",
+      "seed": 43,
+      "nmse": 0.38667161385688564
+    },
+    {
+      "variant": "private_fusion",
+      "seed": 44,
+      "nmse": 0.401717925199132
+    }
+  ]
+}

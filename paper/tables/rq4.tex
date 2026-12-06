@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{RQ4: private physics constraints (P2a: data only; P2: data + physics). Residual is the weighted physical residual.}
+\label{tab:rq4}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Setting & IID & Cross-scenario & Few-shot & Residual \\
+\midrule
+P2a & 0.0378 & 0.1260 & 0.1199 & n/a \\
+P2 & 0.0397 & 0.1298 & 0.1240 & 0.164 \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}\parbox{0.95\columnwidth}{\footnotesize P2a does not train the physics heads; its residual is n/a and is not a violation baseline.}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Ablation study. Rows are grouped by protocol: optimized (48 epochs), original (12 epochs) and physics control (24 epochs).}
+\label{tab:ablation}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcc}
+\toprule
+Variant & Description & Seeds & NMSE \\
+\midrule
+A0 & Full SP-MLSWM (optimized) & 5 & 0.0024 \\
+A3 & w/o link embedding & 1 & 0.0022 \\
+A5 & w/o environment input & 1 & 0.0210 \\
+\midrule
+A0$^\ast$ & Full SP-MLSWM (original) & 5 & 0.0983 \\
+A1 & w/o shared encoder & 5 & 0.1039 \\
+A2 & w/o private branch & 5 & 0.1945 \\
+\midrule
+A6$^\dagger$ & w/o physics loss & 1 & 0.0112 \\
+A6$^\dagger$ & with physics loss & 1 & 0.0132 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}\parbox{0.95\columnwidth}{\footnotesize $^\ast$Original protocol; $^\dagger$24-epoch control, physics loss gives no gain. A7/A8 are not applicable to the current action-free model.}
+\end{table}

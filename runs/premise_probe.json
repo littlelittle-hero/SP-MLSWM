@@ -1,0 +1,22 @@
+{
+  "old": {
+    "label": "old",
+    "shared_link": 1.0,
+    "private_link": 1.0,
+    "shared_scenario": 0.3506172796090444,
+    "private_scenario": 0.2864197591940562,
+    "shared_ct_r2": 0.9999972972599342,
+    "private_ct_r2": 0.9997847492921877,
+    "shared_cross_link_spread": 1.1840558052062988
+  },
+  "new": {
+    "label": "new",
+    "shared_link": 0.14567901690800986,
+    "private_link": 1.0,
+    "shared_scenario": 0.377777765194575,
+    "private_scenario": 0.23333332935969034,
+    "shared_ct_r2": 0.9999938888381977,
+    "private_ct_r2": 0.9997920370180483,
+    "shared_cross_link_spread": 2.384185791015625e-07
+  }
+}

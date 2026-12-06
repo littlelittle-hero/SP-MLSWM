@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Controlled 3-link UDP testbed (600\,s, 582 windows, three seeds; user-space emulation, not field data).}
+\label{tab:testbed}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lc}
+\toprule
+Variant & NMSE \\
+\midrule
+Persistence (last value) & 0.759 \\
+$c_t$-only linear & 0.373 \\
+Full ($c_t$ routed + private decoder) & \textbf{0.366} \\
+No private branch (A2) & 0.751 \\
+Private fusion (separate private decoder) & 0.387 \\
+Leak (private KPIs in shared) & \textbf{0.356} \\
+\bottomrule
+\end{tabular}}
+\end{table}

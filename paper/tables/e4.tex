@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\caption{Low-data and missing-input robustness (SP-MLSWM optimized, seed 42).}
+\label{tab:e4}
+\small
+\begin{tabular}{lcc}
+\toprule
+\multicolumn{3}{c}{(a) Training data fraction} \\
+\midrule
+Fraction & Episodes & NMSE \\
+\midrule
+100\% & 1260 & 0.0032 \\
+50\% & 630 & 0.0115 \\
+25\% & 312 & 0.0840 \\
+10\% & 126 & 0.5365 \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\begin{tabular}{lc}
+\toprule
+\multicolumn{2}{c}{(b) Random input missing at test time} \\
+\midrule
+Rate & NMSE \\
+\midrule
+0\% & 0.0022 \\
+10\% & 0.0034 \\
+30\% & 0.0074 \\
+50\% & 0.0129 \\
+\bottomrule
+\end{tabular}
+\end{table}

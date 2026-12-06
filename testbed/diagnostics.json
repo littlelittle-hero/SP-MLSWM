@@ -1,0 +1,8 @@
+{
+  "persistence": 0.8834050664528204,
+  "c_t_mean_linear": 0.4258198331603286,
+  "pca_share": 0.5854392594330717,
+  "c_t_pca_linear": 0.5214697509094208,
+  "private_only_ridge": 0.4171694319350056,
+  "headroom_vs_persistence": 0.5277710670031739
+}

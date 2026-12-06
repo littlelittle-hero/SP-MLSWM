@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Optimization path; NMSE is the five-link average.}
+\label{tab:optimization}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Step & Configuration & Seeds & NMSE \\
+\midrule
+Original & h32 / 12 & 5 & 0.0983 \\
++ capacity & h64 / 12 & 5 & 0.0171 \\
++ budget & h64 / 24 & 3 & 0.0041 \\
++ calibration & h64 + affine / 24 & 2 & 0.0031 \\
++ longer training & h64 + affine / 48 & 5 & 0.0023 \\
++ $c_t$ routing & h64 + affine / 48 & 5 & 0.0024 \\
+\bottomrule
+\end{tabular}}
+\end{table}

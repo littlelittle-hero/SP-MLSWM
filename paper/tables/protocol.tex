@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Default and optimized protocol.}
+\label{tab:protocol}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Setting & Default & Optimized \\
+\midrule
+Hidden size & 32 & 64 \\
+Epochs / patience & 12 / 3 & 48 / 8 \\
+Batch size & 64 & 64 \\
+Learning rate & $10^{-3}$ & $10^{-3}$ \\
+Weight decay & $10^{-4}$ & $10^{-4}$ \\
+Dropout & 0.05 & 0.05 \\
+Graph layers / heads & 2 / 4 & 2 / 4 \\
+Pooling & mean & mean \\
+Output calibration & no & per-link affine \\
+Input routing & contiguous & $c_t$ to shared \\
+Seeds & 42--46 & 42--46 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,106 @@
+{
+  "summary": {
+    "independent_joint": {
+      "UMa_mean": 0.1253213175676994,
+      "UMa_std": 0.000849730329845835,
+      "UMi_mean": 0.1336672306446635,
+      "UMi_std": 0.0006267590179507296,
+      "seeds": 3
+    },
+    "shared_half": {
+      "UMa_mean": 0.1646121738487709,
+      "UMa_std": 0.001797568530072405,
+      "UMi_mean": 0.18485420472573208,
+      "UMi_std": 0.0030595944803108238,
+      "seeds": 3
+    },
+    "shared_uma_only": {
+      "UMa_mean": 0.132572661231119,
+      "UMa_std": 0.0011591423693103288,
+      "UMi_mean": null,
+      "UMi_std": null,
+      "seeds": 3
+    },
+    "independent_2x": {
+      "UMa_mean": 0.12894602391478224,
+      "UMa_std": 0.0011098859796738315,
+      "UMi_mean": 0.18554156818759635,
+      "UMi_std": 0.0011664377807338111,
+      "seeds": 3
+    }
+  },
+  "rows": [
+    {
+      "seed": 42,
+      "model": "independent_joint",
+      "UMa": 0.12436188694749804,
+      "UMi": 0.13436949315697547
+    },
+    {
+      "seed": 42,
+      "model": "shared_half",
+      "UMa": 0.16428402548013016,
+      "UMi": 0.1807112870831308
+    },
+    {
+      "seed": 42,
+      "model": "shared_uma_only",
+      "UMa": 0.13313109682114768,
+      "UMi": null
+    },
+    {
+      "seed": 42,
+      "model": "independent_2x",
+      "UMa": 0.1303737661706892,
+      "UMi": 0.18393449871034803
+    },
+    {
+      "seed": 43,
+      "model": "independent_joint",
+      "UMa": 0.1251743893475894,
+      "UMi": 0.1337844591036035
+    },
+    {
+      "seed": 43,
+      "model": "shared_half",
+      "UMa": 0.1669593920770285,
+      "UMi": 0.18584452866604426
+    },
+    {
+      "seed": 43,
+      "model": "shared_uma_only",
+      "UMa": 0.13095870420414302,
+      "UMi": null
+    },
+    {
+      "seed": 43,
+      "model": "independent_2x",
+      "UMa": 0.12766741004022805,
+      "UMi": 0.18666737829908894
+    },
+    {
+      "seed": 44,
+      "model": "independent_joint",
+      "UMa": 0.12642767640801075,
+      "UMi": 0.1328477396734115
+    },
+    {
+      "seed": 44,
+      "model": "shared_half",
+      "UMa": 0.16259310398915394,
+      "UMi": 0.1880067984280212
+    },
+    {
+      "seed": 44,
+      "model": "shared_uma_only",
+      "UMa": 0.13362818266806628,
+      "UMi": null
+    },
+    {
+      "seed": 44,
+      "model": "independent_2x",
+      "UMa": 0.1287968955334295,
+      "UMi": 0.18602282755335198
+    }
+  ]
+}

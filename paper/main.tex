@@ -1,0 +1,423 @@
+% IEEE TNSM submission draft (IEEEtran, journal mode), 12-page target.
+% Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[journal]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\sys}{SP-MLSWM}
+\newcommand{\etal}{\textit{et al.}}
+
+\begin{document}
+
+\title{Probe-Verified Shared--Private Decoupling for\\Multi-Link Spectral Forecasting: A Controlled Study}
+
+\author{Chengzhuo Han, Jingbing Chen, and Tingting Yang% <- author list
+\thanks{Chengzhuo Han and Jingbing Chen are with the School of Information Engineering, Jiangxi University of Water Resources and Electric Power, Nanchang 330099, China (e-mail: 2025995088@juwp.edu.cn; 3425504153@qq.com).}
+\thanks{Tingting Yang is with Peng Cheng Laboratory, Shenzhen 518000, China, and also with the School of Navigation, Dalian Maritime University, Dalian 116026, China (e-mail: yangtt@pcl.ac.cn).}
+\thanks{Corresponding author: Tingting Yang.}
+\thanks{Manuscript submitted to IEEE Transactions on Network and Service Management.}}
+
+\markboth{IEEE Transactions on Network and Service Management}%
+{Probe-Verified Shared--Private Decoupling}
+
+\maketitle
+
+\begin{abstract}
+Multi-link spectral prediction must separate a common network factor from link-specific behavior, yet the two are rarely tested independently. We present \sys{}, a shared--private forecasting model that routes the common factor $c_t$ to a shared spectral encoder, feeds link-specific observations to private residual decoders, and uses a zero-initialized gated graph for cross-link context. On the controlled benchmark, probes show no usable link signal in the shared representation (0.14 versus 0.20 chance), while private representations retain link identity (1.00). On a five-link, six-scenario benchmark, the model reaches NMSE 0.0024 versus 0.0238 for a budget-matched BiLSTM, improves outage AUPRC from 0.62 to 0.99, and keeps only 19.5\% of parameters link-private; results are stable across three split seeds (0.00224$\pm$0.00017). We evaluate on two public datasets. A UMa/UMi CSI anchor bounds---rather than supports---the sharing claim: sharing halves parameters without an accuracy gain. On public RAN PM counters (18 cells), the private branch is load-bearing: removing it raises error from 0.175 to 0.219, and a 135k-parameter model beats a 237k-parameter GRU (0.188). On a user-space packet-level testbed, removing it raises error from 0.366 to 0.751. We claim a probe-verified structural mechanism, not deployment accuracy.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Network and service management, multi-link networks, link-quality prediction, outage risk, shared--private representation, graph neural networks, uncertainty calibration.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{M}{ulti-technology} transport motivates this work: a single service path may traverse fiber, microwave, 5G and low-earth-orbit (LEO) satellite segments, with mesh links providing restoration, and each technology degrades through both shared environmental factors and technology-specific mechanisms. The questions we study are methodological rather than deployment claims: does a shared--private decomposition actually separate common from technology-specific information, when does it help, and what evidence is needed before claiming that it generalizes? We build a controlled benchmark to answer the first two questions and use two real datasets as stress tests for the third.
+
+Existing tooling falls into two extremes. Per-link predictors, including recent deep sequence models \cite{hochreiter1997lstm,cho2014gru,zhou2021informer,nie2023patchtst,wu2021autoformer,zeng2023dlinear,salinas2020deepar,lim2021tft,oreshkin2020nbeats}, are accurate but scale linearly with the number of technologies and cannot exploit correlated degradation. Fully shared multi-task models amortize parameters but blur technology-specific dynamics, which is particularly harmful for links whose scales differ by orders of magnitude (e.g., fiber capacity versus satellite latency). The practical consequence is twofold: per-link models multiply training and maintenance cost, while fully shared models can silently degrade the very links that are hardest to predict.
+
+This paper asks whether a \emph{structural} shared--private decomposition can resolve the tension. Our starting point is a simple observation: the premise ``the shared encoder learns cross-link commonality and the private branch preserves technology differences'' holds only if the shared encoder actually receives the common component of the input. In our benchmark, a naive contiguous split sends link-specific observations to the shared encoder and the common factor to the private branch; linear probes then decode link identity from the shared representation with $100\%$ accuracy. We therefore route the common factor $c_t$ explicitly to the shared encoder and the remaining link-specific observations to private adapters. The resulting shared tokens are identical across links (maximum deviation $2.4\times10^{-7}$), the link probe drops to 0.14 (below the 0.20 chance level), and the accuracy does not degrade.
+
+Because the mechanism is structural, it must be validated on data where each link exposes both a common and a private stream. The synthetic benchmark provides that structure. The 3-link UDP testbed and the RAN PM counters provide partial evidence for the private branch, while the CSI corpus does not isolate the two streams. We therefore frame the paper as a probe-verified controlled study, not a deployment study. The model is a multi-step, multi-target forecaster with calibrated uncertainty; it does not include action-conditioned planning or rollout.
+
+\subsection{Contributions}
+\begin{itemize}
+\item \textbf{Structural shared--private routing.} We make the shared--private claim falsifiable by construction: the common degradation factor is the only input of the shared encoder, and we verify link invariance on the controlled benchmark with linear probes and representation distances rather than asserting it.
+\item \textbf{Controlled multi-link benchmark.} We provide a reproducible five-link, six-scenario generator with per-link physics, gated graph, probabilistic heads and a complete ablation suite.
+\item \textbf{Empirical study on the controlled benchmark.} On five seeds, \sys{} reduces NMSE by 10$\times$ relative to budget-matched BiLSTM/BiGRU, improves CRPS by 4.2$\times$ and outage AUPRC by 1.6$\times$, and keeps only 19.5\% of parameters link-private.
+\item \textbf{Public-data anchors and a controlled testbed.} We evaluate on two public datasets. On the SCA-LLM UMa/UMi CSI corpus, sharing halves parameters without an accuracy gain. On public RAN PM counters (18 cells, LTE/NR), the private branch is load-bearing: removing it raises NMSE from 0.175 to 0.219, and a 135k-parameter model beats a 237k-parameter GRU (0.188). On a user-space packet-level testbed, removing it raises NMSE from 0.366 to 0.751; the testbed supports the A2 mechanism, not an accuracy advantage over a 341k GRU. We trace each effect to a concrete cause.
+\item \textbf{Methodological recommendations.} We specify what a real deployment claim would require: a dataset with separate common and private streams, matched-data controls, and multi-split evaluation.
+\end{itemize}
+
+\subsection{Public-Data Evaluation}
+Beyond the controlled benchmark, we evaluate on two public datasets. The SCA-LLM UMa/UMi CSI corpus provides a real-channel anchor for the parameter-sharing claim; a same-data control separates sharing from data quantity. The RAN PM counters (18 cells, LTE/NR) provide a real multi-RAT pilot for the private branch: unlike CSI, they expose a cross-cell common load and per-cell private KPIs. We use the CSI anchor to bound the sharing claim and the RAN pilot to test whether the private branch survives outside the synthetic generator.
+
+\subsection{Findings at a Glance}
+On the controlled benchmark the optimized model reaches NMSE 0.0024, CRPS 0.29 and outage AUPRC 0.99, against 0.0238/1.23/0.62 for a budget-matched BiLSTM. The gains come from four changes applied in order: capacity (32$\to$64, 5.7$\times$), training budget (12$\to$24 epochs at h64, 4.1$\times$), per-link output calibration (1.3$\times$), and longer training (48 epochs, 1.4$\times$). Structural decoupling is confirmed by probes on the controlled benchmark. The private branch is load-bearing on public RAN PM counters (0.175 versus 0.219) and on a user-space packet-level testbed (0.366 versus 0.751), but the UMa/UMi gain is a data-quantity effect, and routing only $c_t$ does not improve accuracy. We treat this as partial transfer in magnitude: the private branch survives, but the strong synthetic effect and the routing advantage do not both survive.
+
+\subsection{Organization}
+Section~\ref{sec:related} reviews related work. Section~\ref{sec:system} defines the system model and metrics. Section~\ref{sec:method} presents \sys{}. Section~\ref{sec:setup} describes the benchmark and protocol. Section~\ref{sec:results} reports results, ablations, the public-data anchors and the controlled testbed. Section~\ref{sec:discussion} discusses implications for benchmarking and the evidence a deployment claim would require, and Section~\ref{sec:conclusion} concludes.
+
+\section{Related Work}\label{sec:related}
+\subsection{Link-Quality and Channel Prediction}
+Recurrent models remain strong baselines for wireless channel and link-quality prediction \cite{hochreiter1997lstm,cho2014gru}, and probabilistic recurrent models such as DeepAR \cite{salinas2020deepar} are widely used for demand and quality forecasting. Transformer variants improve long-horizon forecasting through sparsity \cite{zhou2021informer}, decomposition and auto-correlation \cite{wu2021autoformer}, patching \cite{nie2023patchtst}, or basis expansion \cite{oreshkin2020nbeats}; a recent line of work questions whether transformers are necessary at all \cite{zeng2023dlinear}. Temporal fusion transformers add static covariates and interpretable attention \cite{lim2021tft}. SCA-style spectral attention has been used for single-link channel prediction \cite{he2025scallm}. These models are trained per link, do not share representations across technologies, and therefore cannot exploit correlated degradation.
+
+\subsection{Topology-Aware and Multi-Link Learning}
+Graph neural networks model relational structure in networked systems, from spectral convolution \cite{kipf2017gcn} and attention \cite{velickovic2018gat} to spatio-temporal traffic forecasting \cite{yu2018stgcn,wu2019graphwavenet}. Cross-link graph attention has been applied to traffic and failure prediction, but usually with a single shared decoder for all nodes. That design conflates heterogeneous output scales and semantics: a capacity head trained on fiber is a poor prior for satellite latency. Our work keeps the graph but pairs it with link-private residual decoders and per-link calibration, so that message passing and technology-specific decoding are separated.
+
+\subsection{Shared--Private, Multi-Task and Domain Generalization}
+Multi-task learning shares trunks while keeping task heads, and domain-adversarial training \cite{ganin2016dann} or invariant risk minimization \cite{arjovsky2019irm} encourage representations that are invariant to nuisance factors. Both rely on penalty terms whose effect is difficult to verify. Our work differs in that the shared input is explicitly the common physical factor, making invariance a property of the architecture rather than of a regularizer. We measure the property with linear probes and show that it survives optimization, which is a stronger statement than a training-time invariance penalty. On the other hand, we find that environment conditioning (scenario embeddings) hurts unseen-scenario transfer, which connects our design to the domain-generalization literature.
+
+\subsection{Uncertainty, Calibration and Risk Management}
+Predictive uncertainty is commonly obtained from dropout \cite{gal2016dropout}, ensembles \cite{lakshminarayanan2017ensembles} or distribution-free methods \cite{angelopoulos2021conformal}, and calibration is evaluated with reliability diagrams \cite{guo2017calibration}. Management applications additionally need ranking metrics such as AUROC and AUPRC because operators act on the highest-risk links first. We parameterize Gaussian heads directly and report CRPS, PICP and risk-ranking metrics alongside point accuracy, which lets us discuss calibration and ranking together.
+
+\subsection{Datasets and Benchmarks}
+Public wireless datasets such as the SCA-LLM UMa CSI corpus support single-link channel prediction but do not contain synchronized multi-technology telemetry. Conversely, operator traces that contain multi-link KPIs are rarely public. This gap is a recurring obstacle for multi-link management research: synthetic generators are reproducible and allow controlled ablations, but they cannot substitute for measured data in a journal claim. Our benchmark is therefore positioned as a controlled testbed for structural questions (does routing decouple representations? does the graph help?) rather than as a performance leaderboard. We release the generator so that the community can extend it with measured traces.
+
+\subsection{Positioning}
+The paper is positioned at the intersection of machine learning for network management \cite{boutaba2018survey,wang2018mlnetworking} and time-series representation learning. Its novelty is not a new sequence block but a structural decomposition whose claimed property is measurable, plus an empirical account of when the decomposition helps and when it does not.
+
+\section{System Model and Metrics}\label{sec:system}
+\subsection{Notation}
+Consider $L$ links $\mathcal{L}=\{\ell_1,\dots,\ell_L\}$ and a discrete time index $t$. For each link $\ell$, the input window is $X_{\ell,\le t}\in\mathbb{R}^{T\times F}$ and the target is $Y_{\ell,t+1:t+H}\in\mathbb{R}^{H\times 4}$ with four management-relevant quantities: link quality, capacity, outage probability and latency. A binary risk label $R_{\ell,t+1:t+H}$ is derived from the outage channel by thresholding at 0.5. The dataset consists of $N$ episodes grouped by environment scenarios; each episode contains one window per link. Table~\ref{tab:data} lists the per-link physical parameters used by the generator.
+
+\input{tables/data}
+
+\subsection{Formalization}
+Following the shared--private view, the model computes
+\begin{align}
+h_{\ell,t} &= E_{\mathrm{shared}}\big(A_\ell(X_{\ell,\le t}), e_\ell, u_{\le t}\big),\label{eq:shared}\\
+\tilde h_{\ell,t} &= G_{\mathrm{cross}}\big(h_{1:L,t}, A_{\mathrm{topo}}\big),\label{eq:graph}\\
+p(Y_{\ell,t+1:t+H}, R_{\ell,t+1:t+H}\mid X_{\le t}) &= D_\ell\big(\tilde h_{\ell,t}, e_\ell\big),\label{eq:private}
+\end{align}
+where $E_{\mathrm{shared}}$ is shared across links, $D_\ell$ is a link-private decoder, $e_\ell$ is a link embedding and $u$ a scenario embedding. The central requirement is that the input of $E_{\mathrm{shared}}$ in \eqref{eq:shared} contains only the common degradation component; otherwise $h$ leaks link identity and the private decoder becomes redundant.
+
+\subsection{Metrics}
+Let $\hat y$ and $y$ denote prediction and target over a test set. We report
+\begin{align}
+\mathrm{NMSE} &= \frac{\sum (\hat y-y)^2}{\sum y^2}, &
+\mathrm{MAE} &= \frac{1}{n}\sum |\hat y-y|,\\
+\mathrm{RMSE} &= \sqrt{\frac{1}{n}\sum (\hat y-y)^2}, &
+\mathrm{PICP}_{90} &= \frac{1}{n}\sum \mathbb{1}\{|\hat y-y|\le 1.645\hat\sigma\},
+\end{align}
+where $\hat\sigma$ is the predicted standard deviation. For Gaussian predictions we use the closed-form CRPS
+\begin{equation}
+\mathrm{CRPS}(\mathcal{N}(\mu,\sigma^2),y)
+=\sigma\Big(z(2\Phi(z)-1)+2\phi(z)-\tfrac{1}{\sqrt{\pi}}\Big),\quad z=\frac{y-\mu}{\sigma},
+\end{equation}
+with $\Phi$ and $\phi$ the standard normal CDF and PDF. Outage risk is evaluated with AUROC, AUPRC and F1 at a 0.5 threshold. Cross-scenario generalization is summarized by the relative degradation rate
+\begin{equation}
+\mathrm{RD} = \frac{M_{\mathrm{OOD}} - M_{\mathrm{ID}}}{M_{\mathrm{ID}}},
+\end{equation}
+where $M$ is the average NMSE. PICP is important for management because operators need interval guarantees, while AUPRC is important because outages are rare in normal conditions but frequent in coupled scenarios.
+
+\section{Method}\label{sec:method}
+Fig.~\ref{fig:arch} summarizes the architecture. The shared branch receives only the common degradation factor, the private branch receives link-specific observations, and a gated graph exchanges messages before the probabilistic and physics heads. Algorithm~\ref{alg:train} summarizes training.
+
+\input{tables/protocol}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_architecture.png}
+\caption{\sys{} architecture. The common factor $c_t$ is the sole input of the shared spectral encoder; the seven link-specific features feed private adapters and residual decoders. A two-layer gated graph models cross-link coupling, and probabilistic heads produce per-link distributions and outage risk.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Input Routing}
+The generator exposes eight features per time step: four link-specific observations (health, capacity, outage, latency), one private latent, one common latent $c_t$, and two link-specific phase features. The shared encoder receives only $c_t$ ($F_s=1$), and the private adapter receives the remaining seven features ($F_p=7$). This routing is a configuration parameter, allowing a controlled comparison with the conventional contiguous split (A0$^\ast$ in Table~\ref{tab:ablation}). The routing is the only place where physical knowledge enters the architecture: everything else is learned.
+
+\subsection{Shared Spectral Encoder}
+The shared adapter maps $c_t$ to a hidden token; a spectral gate multiplies the sequence by a sigmoid gate conditioned on the magnitude spectrum,
+\begin{align}
+m_t &= \frac{1}{H}\sum_{j}\big|\mathrm{rFFT}(x)_t^{(j)}\big|, &
+g_t &= \sigma\big(\mathrm{MLP}([x_t;m_t])\big),\\
+h_t &= \mathrm{LN}\big(x_t + g_t\odot x_t\big), &
+h_t &\leftarrow \mathrm{LN}\big(h_t + \mathrm{Conv1d}(h)_t\big),
+\end{align}
+followed by mean pooling over time. Because the adapter and encoder are shared and the input is link-independent, the shared token is identical for all links up to numerical precision. For the \emph{bigru} variant, the spectral encoder is replaced by a bidirectional GRU with a residual spectral branch; we keep the spectral version as the default because it is cheaper and performs comparably in our experiments.
+
+\subsection{Gated Cross-Link Graph}
+Link embeddings and the scenario embedding are added to the shared token, and two graph-attention layers propagate messages over the topology adjacency $A_{\mathrm{topo}}$. Each layer applies a per-link gate,
+\begin{equation}
+g_\ell = \sigma\big(\mathrm{MLP}_\ell([h_\ell, u])\big), \quad
+\tilde h_\ell = h_\ell + g_\ell\,(\mathrm{GNN}(h)_\ell - h_\ell),
+\label{eq:gate}
+\end{equation}
+so that links with little cross-link dependence can suppress graph messages while coupled scenarios retain them. The graph is deliberately small (two layers, four heads) because the number of links is small; its role is to couple risks, not to compensate for missing per-link information.
+
+\subsection{Private Residual Decoder and Calibration}
+We refer to the per-link private residual decoder, its gate, and its calibration as the \emph{private branch}; ablation A2 removes the entire branch. A shared base decoder produces the four target distributions; a per-link private residual decoder adds a gated correction initialized at zero,
+\begin{equation}
+\mu_\ell = \mu^{\mathrm{base}}_\ell + \alpha_\ell \odot r_\ell(h_\ell), \quad
+\alpha_\ell = s_\ell\,\sigma(\mathrm{MLP}_\ell(h_\ell)),
+\end{equation}
+and a per-link, per-target affine calibration $(a_\ell,b_\ell)$ absorbs scale differences between technologies. The private branch receives the seven link-specific features, so technology-specific dynamics remain representable. Initializing the residual at zero is important: it makes the full model start as the shared baseline, so the learned residual measures what the private branch actually adds.
+
+\subsection{Probabilistic Heads and Physics Constraints}
+Each target is modeled as a Gaussian with mean $\mu$ and log-variance $\log\sigma^2$, trained with the normalized negative log-likelihood
+\begin{equation}
+\mathcal{L}_{\mathrm{NLL}} = \frac{1}{2}\sum_{\ell,t}\Big(\log\sigma^2_{\ell,t} + \frac{(y_{\ell,t}-\mu_{\ell,t})^2}{\sigma^2_{\ell,t}}\Big),
+\end{equation}
+after standardizing targets with training-set statistics. A private physics head optionally predicts SNR, path loss, queue backlog, service rate and packet loss, with residuals for Shannon capacity, path loss, queue recursion and value range:
+\begin{align}
+\mathcal{L}_{\mathrm{cap}} &= \mathrm{ReLU}\big(\hat C - B\log_2(1+\hat\gamma)\big),\\
+\mathcal{L}_{\mathrm{path}} &= \big|\hat\gamma - (P_{\mathrm{tx}}-\hat L_{\mathrm{path}}-N_0)\big|/50,\\
+\mathcal{L}_{\mathrm{queue}} &= \big|\hat Q_{t+1}-\mathrm{ReLU}(\hat Q_t-\hat\mu_t)+\hat\lambda_t\big|/500,\\
+\mathcal{L}_{\mathrm{range}} &= \mathrm{ReLU}(\hat p-1)+\mathrm{ReLU}(-\hat p).
+\end{align}
+The total physical term is a weighted sum with weights $0.35/0.20/0.20/0.20/0.05$. We report in Section~\ref{sec:results} that this term reduces physical residuals by an order of magnitude but does not improve task accuracy; we therefore keep it optional and do not use it for the main results.
+
+\subsection{Training Procedure}
+Optimization uses AdamW \cite{kingma2015adam} with gradient clipping, dropout \cite{srivastava2014dropout} and layer normalization \cite{ba2016layernorm}. The checkpoint with the best validation score is retained; the score is the validation loss plus $0.25$ times the worst-link loss for the main model, and the plain validation loss for the physics fine-tuning and leave-one-link experiments. Seeds are fixed per run; all models share the same data split. The optimized configuration uses hidden size 64, 48 epochs and per-link calibration; the default configuration uses hidden size 32 and 12 epochs and reproduces the original implementation.
+
+\begin{algorithm}[t]
+\caption{Training \sys{}}
+\label{alg:train}
+\begin{algorithmic}[1]
+\State \textbf{Input:} episodes $\{(X,Y,u)\}$, links $\mathcal{L}$, shared/private index sets $S,P$, epochs $E$
+\State Initialize shared adapter, shared encoder, graph, shared decoder, private residual decoders
+\For{epoch $=1$ to $E$}
+  \For{each mini-batch}
+    \State $x^{s}\gets X[...,S]$, $x^{p}\gets X[...,P]$
+    \State $h_\ell\gets \mathrm{Pool}(\mathrm{Encoder}(\mathrm{Adapter}(x^{s})))$ for all $\ell$
+    \State $\tilde h\gets \mathrm{Graph}(h+\mathrm{LinkEmb}+\mathrm{ScenarioEmb}, A)$
+    \State $\mu,\log\sigma^2\gets \mathrm{Decoder}(\tilde h + \mathrm{Private}(\tilde h, x^{p}))$
+    \State update parameters by AdamW on $\mathcal{L}_{\mathrm{NLL}}$ (and optional physics term)
+  \EndFor
+  \State evaluate validation score; keep best checkpoint
+\EndFor
+\State \textbf{Output:} best model
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental Setup}\label{sec:setup}
+\subsection{Benchmark}
+The benchmark contains five links (fiber, microwave, 5G, LEO satellite, mesh) and six scenarios: normal (S1), sandstorm (S2), blockage (S3), thermal drift (S4), UAV obstruction (S5) and coupled failures (S6). A physics-inspired generator produces 1{,}800 episodes (300 per scenario); each episode has a 12-step input window and a 3-step horizon. Degradation is driven by a shared common factor and a link-specific private factor:
+\begin{align}
+c_t &= \mathrm{clip}\big(0.82\,\mathrm{lin}(t)+0.18\,(0.5+0.5\sin(\omega t+\phi))+\epsilon_t\big),\\
+p_{\ell,t} &= \mathrm{clip}\big(0.72(0.5+0.5\sin(2\pi f_\ell t+\phi_\ell))+0.28u+0.08\epsilon\big),\\
+\mathrm{health} &= \mathrm{clip}\big(0.72(1-\sigma_\ell c_t)+0.28(1-0.28p),0,1\big),\\
+C &= \mathrm{clip}\big(C_\ell\,\mathrm{health}^{\nu_\ell}(0.92+0.08p),0,10\big),\\
+O &= \mathrm{clip}\big(0.025+0.72c_t+0.1\sigma_\ell p,0,0.98\big),\\
+L &= L_\ell(1+2.8\sigma_\ell c_t)(0.85+0.30p),
+\end{align}
+where $\sigma_\ell$ is the link sensitivity and $\nu_\ell$ the nonlinearity. The four targets are the future quality, capacity, outage probability and latency; ten physics fields are derived for the optional physics head. The dataset is split by episode into 70/15/15 (1{,}260/270/270) and normalization statistics are computed on the training split only. This episode-level split prevents adjacent windows of the same trajectory from leaking across splits. Table~\ref{tab:scenarios} lists the scenario definitions.
+
+\input{tables/scenarios}
+
+\subsection{Baselines}
+We compare against BiLSTM and BiGRU \cite{hochreiter1997lstm,cho2014gru}, PatchTST \cite{nie2023patchtst}, CrossLink-GAT, SCA+LinkEmbed, and two ablations of our model: \emph{independent} (per-link encoders and decoders) and \emph{shared decoder} (no private residual). All baselines use the same split, seeds and checkpoint-selection rule. For the budget-matched comparison, BiLSTM and BiGRU are additionally trained for 24 epochs. The real public dataset is the UMa/UMi CSI corpus used in Section~\ref{sec:results}; for that anchor we use the published SCA-LLM result (0.0755) as a reference rather than retraining the GPT-2-scale model.
+
+\subsection{Protocol and Metrics}
+Main results average five seeds (42--46). The default protocol uses 12 epochs and hidden size 32; the optimized \sys{} uses 48 epochs, hidden size 64, per-link calibration and $c_t$ routing. We report mean $\pm$ standard deviation and use paired bootstrap confidence intervals and exact sign-flip tests for comparisons; with five seeds the minimum attainable two-sided $p$ is $0.0625$, so we interpret it as directional consistency rather than strict significance. Experiments run on a single RTX 5060 Ti (8\,GB). Multi-split and multi-hardware replication are left for the camera-ready version.
+
+\section{Results}\label{sec:results}
+\subsection{In-Distribution Accuracy and Calibration}
+Table~\ref{tab:e1} reports the full metric set. \sys{} attains NMSE 0.0024, 14.6$\times$ lower than the 12-epoch BiLSTM (0.0347) and 10.0$\times$ lower than the budget-matched BiLSTM (0.0238). Calibration is also improved: CRPS drops from 1.23 to 0.29 and outage AUPRC rises from 0.62 to 0.99, while F1 improves from 0.44 to 0.93. PICP$_{90}$ is slightly conservative (0.948 versus the nominal 0.90), which is acceptable for risk management because over-coverage trades a small amount of sharpness for fewer missed intervals. The RMSE gap (0.944 versus 3.624) mirrors NMSE, confirming that the improvement is not an artifact of normalization.
+
+Table~\ref{tab:targets} decomposes the error by target. \sys{} is best on all four targets: quality 0.0020 versus 0.0423 for BiLSTM, capacity 0.0016 versus 0.0420, outage 0.0025 versus 0.0585, and latency 0.0026 versus 0.0247. The latency column is the most important management result because latency is the target that a naive aggregate metric tends to overweight; the optimized model reduces latency error by roughly 9.5$\times$ relative to the recurrent baseline, so the aggregate gain is not obtained by sacrificing latency. The macro average (equal weight per target) is also best (0.0022 versus 0.0419), which shows that the improvement is broad rather than concentrated in one channel.
+
+\input{tables/targets}
+
+\input{tables/e1}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_performance.png}
+\caption{Aggregate test NMSE and macro per-target NMSE across seeds. \sys{} (orange) versus baselines.}
+\label{fig:performance}
+\end{figure*}
+
+\subsection{Metric Choice and Latency Dominance}
+Aggregate NMSE weights each target by its variance, so latency, whose range is two orders of magnitude larger than quality or outage, dominates the aggregate. On the original 32-dimensional model, latency accounts for 0.0997 of the 0.0983 aggregate NMSE, while quality, capacity and outage are already an order of magnitude better than the recurrent baselines. Reporting only aggregate NMSE would therefore hide both the strength (three targets are solved) and the weakness (latency is not). We report the per-target table (Table~\ref{tab:targets}) and the macro average alongside the aggregate, and we recommend that multi-link management papers do the same: otherwise a single target can determine the ranking of methods.
+
+\subsection{Per-Link Behavior}
+Fig.~\ref{fig:perlink} breaks the error down by technology. \sys{} is best on every link, with the largest gains on satellite (0.0032 versus 0.0304 for BiLSTM) and mesh (0.0029 versus 0.0288). Fiber remains near the noise floor for all models. The per-link ordering matters for management: the links where shared context is most valuable are precisely the wireless links whose degradation is driven by the same weather and obstruction events.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_per_link.png}
+\caption{Per-link NMSE (log scale).}
+\label{fig:perlink}
+\end{figure}
+
+\subsection{Representation Diagnosis}
+Fig.~\ref{fig:probe} and Table~\ref{tab:probes} show linear probes on shared and private representations. With $c_t$ routing, link identity is decodable at 0.14 from shared tokens (chance 0.20) and at 1.00 from private tokens; the shared representation still predicts scenario identity (0.38 versus 0.17 chance) and recovers $c_t$ with $R^2=1.0$. Because chance is 0.20, 0.14 is below chance and should be read as ``no usable link signal,'' not as calibrated accuracy; the private probe is expected to reach 1.00 because private inputs contain link-specific KPIs. With the conventional split, the shared link probe is 1.00, confirming that the original design leaked link identity. The maximum cross-link deviation of shared tokens is $2.4\times10^{-7}$, which is the strongest possible structural statement: the shared branch cannot represent link identity because it never sees link-specific inputs.
+
+\input{tables/probes}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_probe.png}
+\caption{Linear probes and paired test NMSE with and without $c_t$ routing.}
+\label{fig:probe}
+\end{figure}
+
+\subsection{Optimization Path}
+Table~\ref{tab:optimization} and Fig.~\ref{fig:optimization} decompose the improvement into four steps. Doubling the hidden size from 32 to 64 yields a 5.7$\times$ reduction, and doubling the training budget from 12 to 24 epochs yields another 4.1$\times$. Per-link output calibration adds 1.3$\times$, and training for 48 epochs adds 1.4$\times$. The $c_t$ routing is performance-neutral (1.0$\times$) but is what makes the structural claim true. The fact that capacity is the first-order effect is a cautionary result: the original 32-dimensional model was under-parameterized, and comparisons at that scale understate the architecture.
+
+\input{tables/optimization}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_optimization.png}
+\caption{Capacity and training-budget ablation: aggregate and macro per-target NMSE.}
+\label{fig:optimization}
+\end{figure*}
+
+\subsection{Multi-Split Validation}
+To check that the conclusion is not tied to one partition, we rerun the optimized model on two additional split seeds, keeping five model seeds per split (Table~\ref{tab:multisplit}). The per-split means are 0.002373, 0.002167 and 0.002178; the overall mean is 0.002239 (95\% CI $\pm0.000092$), with a between-split standard deviation of $9.5\times10^{-5}$. On the same three splits, GRU and LSTM reach 0.0217$\pm$0.0004 and 0.0217$\pm$0.0003, so the main model's roughly 10$\times$ advantage is not split-specific. The remaining baselines are single-split; a full multi-split sweep is left for the camera-ready version.
+
+\input{tables/multisplit}
+
+\subsection{Ablations}
+Table~\ref{tab:ablation} summarizes the ablations. Removing the shared encoder (A1) or the private branch (A2) increases NMSE by 5.7\% and 97.8\%, respectively, under the original protocol. Under the optimized protocol, removing the environment input (A5) degrades NMSE by 9.7$\times$, whereas removing the link embedding (A3) has no material effect (+2.3\%), because link identity is carried by the private branch. The physics loss (A6) does not improve accuracy at the current scale. The A3 result is a useful design lesson: once the shared input is link-invariant, the link embedding is redundant for prediction and matters only for routing graph messages.
+
+\input{tables/ablation}
+
+\subsection{Cross-Link Graph (RQ3)}
+Table~\ref{tab:rq3} compares the gated graph with a no-graph variant under the optimized configuration. The default graph is slightly worse on both overall NMSE (0.002373 versus 0.002284) and coupled-scenario NMSE (0.00250 versus 0.00234). The explanation is structural: after $c_t$ routing, all shared tokens are nearly identical, so graph messages can only transport link embeddings and private residuals, which the decoder already sees.
+
+A zero-initialized residual gate changes the sign: with the gate starting at zero (the graph is a no-op at initialization), NMSE drops to 0.002228, 2.5\% below no graph and 6.1\% below the default graph. The paired difference is $-5.6\times10^{-5}$ with a 95\% CI of $[-1.8\times10^{-4},\,7.1\times10^{-5}]$ and $p=0.29$; four of five seeds favor the gate. We therefore report a small, consistent-in-direction but not statistically significant reduction, not a demonstrated accuracy gain. The gate learns where graph messages help instead of injecting them everywhere. We report coupled-scenario NMSE only for the original graph/no-graph pair; the zero-init variants were evaluated on overall NMSE. Cascade AUROC/F1 are not identifiable because the coupled test labels are single-class.
+
+\input{tables/rq3}
+
+\subsection{Physics Constraints (RQ4)}
+Table~\ref{tab:rq4} reports the P2a/P2 comparison. The trained physics heads reach a weighted physical residual of 0.164 and keep it stable across scenarios, while task NMSE increases by about 3\% cross-scenario (0.1260 to 0.1298) and few-shot NMSE increases by 3.4\%. The noise curve (0 to 20 dB) is essentially identical for both settings (Table~\ref{tab:rq4noise}), so the physics term does not buy robustness to input noise either. We tried two ways to reduce the cost. Adaptive uncertainty weighting made it worse (IID NMSE 0.0441 versus 0.0398), and selectively dropping the range constraint left it unchanged (0.0399). We therefore keep the fixed-weight P2 and conclude that physics constraints are a consistency mechanism, not an accuracy mechanism. The residual of the P2a model is not a valid baseline because its physics heads are never trained; we mark it n/a and include it only to show the scale of an untrained head.
+
+\input{tables/rq4}
+\input{tables/rq4_noise}
+
+\subsection{Leave-One-Link-Out (RQ5)}
+Table~\ref{tab:rq5} reports the five-fold leave-one-link-out experiment. Fine-tuning the target link's private branch improves four of five links: fiber $-8.9\%$, microwave $-15.8\%$, 5G $-1.1\%$ and satellite $-0.8\%$, while mesh degrades by $+5.2\%$. The fiber zero-shot NMSE (4.12) is unstable because fiber's target variance is small, so small absolute errors produce large normalized errors; we therefore emphasize the relative deltas rather than absolute values for that link. The result supports the claim that a small private head can absorb a new technology, but the absolute zero-shot error remains too high for deployment without adaptation.
+
+\input{tables/rq5}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig_rq345.png}
+\caption{RQ3 graph ablation and RQ5 leave-one-link results.}
+\label{fig:rq345}
+\end{figure*}
+
+\subsection{Controlled User-Space Testbed}
+To obtain a setting with a strong common factor and predictable private dynamics, we build a 3-link UDP testbed: three real UDP endpoints (\emph{wifi}, \emph{lte}, \emph{5g}) on loopback, probed at 20\,Hz for 600\,s. A shared congestion wave ($\sin$ period 120\,s) drives delay and loss on all links, while each link adds an independent AR(2) private delay. This yields 582 windows with a strong $c_t$: the $c_t$-only linear model reaches 0.373 and persistence 0.759. We use the same 8-feature/4-target interface, chronological 70/15/15, last-step pooling, MSE training and a persistence skip; because targets are standardized, the physical output activation is disabled.
+
+Table~\ref{tab:testbed} repeats the A2 and routing ablations. Full reaches 0.366 versus 0.751 without the private branch, a $2.05\times$ gap (paired 95\% CI $[-0.398,-0.373]$, $p=6\times10^{-5}$), so the private branch is load-bearing on a user-space packet-level testbed. Private fusion is slightly worse (0.387), and leak is slightly better (0.356): routing only $c_t$ costs a little accuracy, while the private branch is load-bearing. A 341k GRU baseline (7.6$\times$ larger than our 45k model) reaches 0.339, about 8\% better than full, so the testbed supports the A2 mechanism but not an accuracy advantage over recurrent baselines. The testbed is user-space emulation on loopback, not radio or field data; we use it as a controlled stress test between the synthetic benchmark and the public datasets.
+
+\input{tables/testbed}
+
+\subsection{Public CSI Anchor (SCA-LLM UMa/UMi)}
+To test whether the shared branch learns real channel structure, we use the public SCA-LLM UMa/UMi corpus \cite{he2025scallm}: 13 velocities, 1{,}000 users, 30 slots, 12 subcarriers and $4\times4$ MIMO at 2.4\,GHz. We fix 30\,km/h and 10\,dB SNR, flatten the 16 antenna pairs into 32 real/imag features, use 24-step histories and predict the next 6 steps. Train/validation/test users are 800/200/1{,}000 per domain; AWGN and per-sample power normalization follow the SCA-LLM loader. Table~\ref{tab:csi} reports per-domain models, a shared model trained on the union of both domains, and four controls, using a BiGRU+spectral encoder (128 hidden units).
+
+Joint training improves UMi NMSE from 0.1854 (independent per domain) to 0.1318 (shared), a 28.9\% reduction. The controls show that this gain is not attributable to parameter sharing: a model with \emph{separate} parameters trained on the same union (independent-joint) reaches 0.1337, and doubling the optimization steps without extra data does not help (0.1855), while a shared model trained on half the data degrades to 0.1849. The gain therefore comes from the additional domain data, not from the shared representation. Sharing still halves the parameter count (237k versus 474k) at statistically indistinguishable accuracy (paired differences $+0.0013$ on UMa and $-0.0019$ on UMi, within seed noise).
+
+The row labeled \emph{shared+private} is not a test of the private-branch mechanism. The CSI corpus contains a single channel stream; unlike the synthetic benchmark, we have no separate private observation to feed the residual branch, so in this anchor the branch can only add capacity. It overfits (0.1384/0.1556) and we exclude it. The private branch is tested in the synthetic A2 ablation (Table~\ref{tab:ablation}), where it receives seven link-specific features and removing it more than doubles NMSE (0.0983 to 0.1945). The real anchor therefore constrains the sharing claim, not the private-branch claim: it shows that private capacity without private information is harmful, which is consistent with the architecture rather than evidence against it.
+
+The like-for-like comparison with SCA-LLM is the single-domain UMa model: 0.1326 versus the published 0.0755 (1.76$\times$). Official GPT4CP and Informer checkpoints, evaluated on the same test file and operating point, obtain 0.0832 and 0.0909, so our UMa-only model is 1.46--1.76$\times$ worse than the strongest baselines; these checkpoints were not retrained in our pipeline. Parameter-matched recurrent baselines are stronger than ours as well: GRU (186k) reaches 0.1118 and LSTM (240k) 0.1213, so our 237k model is 9--19\% worse. We therefore do not claim a CSI accuracy advantage; the anchor tests parameter sharing, not state of the art. The joint model's 0.1266 is not directly comparable because it saw UMi data; we report it only as the cross-domain result. A plain GRU remains the strongest lightweight baseline (0.1118/0.1628). These results are a single operating point; a velocity/SNR sweep is left for the camera-ready version.
+
+\input{tables/csi}
+
+\subsection{Public RAN PM Multi-RAT Pilot}
+The CSI anchor lacks the two-stream structure that the mechanism requires, so we build a second stress test from public RAN performance-management counters (Zenodo 17815388, CC BY 4.0): 18 co-located cells (three sites, three sectors each, LTE and NR) with 15-minute CQI, data volume, RB utilisation and a queueing-latency proxy. The common factor $c_t$ is the cross-link mean load; each cell's own four KPIs are its private observations. This is the closest public analogue of the synthetic setting: a real common stream and real per-link private streams.
+
+Windows are split chronologically 70/15/15 with a horizon-sized gap between splits, so no target window overlaps training. The 18 cells are three sites $\times$ three sectors $\times$ two technologies; they share schedulers and RF conditions, so we treat them as correlated links rather than independent samples. The persistence skip uses only the last observed KPI value at each step; no future KPI is used.
+
+As a leakage control, we randomly permute the window order before applying the same 70/15/15 split. This makes the task harder, not easier: full NMSE rises from 0.175 to 0.240, no-private from 0.219 to 0.295, and leak from 0.167 to 0.234. Adjacent-window leakage would make the random split easier; we find no evidence that such leakage inflates the chronological result.
+
+A first run without a persistence skip failed a basic sanity check: every variant scored 0.87--1.00, worse than a persistence baseline (0.219), because the mean-pooled spectral encoder has no direct path for the last observed value. We therefore do not interpret that run. Adding a persistence skip (the model predicts the last value plus a residual) makes the comparison meaningful: all variants beat persistence, and Table~\ref{tab:ranpm} reports the controlled result.
+
+The private branch is load-bearing on public RAN PM counters: full reaches 0.175 versus 0.219 without it, a 20\% relative reduction (paired 95\% CI $[-0.050,-0.037]$, $p=0.0012$). Without the private branch, the shared input is link-invariant, so the residual head has no link-specific signal and collapses to the persistence floor (0.219); this is the expected A2 behavior. A 237k GRU baseline (1.8$\times$ larger than our 135k model) reaches 0.188 on the same split, so full is about 7\% better with fewer parameters (paired CI $[-0.0136,-0.0121]$, $p=0.0002$). The leak variant is still best (0.167): sending private KPIs to the shared encoder is more useful than routing only $c_t$, so the routing constraint costs accuracy here. We read this as partial transfer in magnitude: the private-branch effect survives, at roughly one fifth of the synthetic 2$\times$ gap, while the routing advantage does not. These counters are proxies and the task is noisy, so we treat the result as a pilot rather than a deployment estimate.
+
+\input{tables/ranpm}
+
+\subsection{Robustness to Data Scarcity and Missing Inputs}
+Table~\ref{tab:e4} reports the low-data and missing-input behavior. Performance degrades sharply below 50\% of the training episodes (0.0115 at 50\%, 0.0840 at 25\%, 0.5365 at 10\%), and random missing inputs at test time increase NMSE from 0.0022 to 0.0129 at a 50\% rate. The shared encoder does not compensate for missing inputs, which is consistent with the routing: only $c_t$ is shared, so missing link-specific observations cannot be recovered from other links. For management, this means that the model should be retrained or adapted when a link's telemetry becomes sparse; the shared context alone is not sufficient.
+
+\input{tables/e4}
+
+\subsection{Risk-Aware Backup Selection}
+To connect the risk heads to a management decision, we evaluate an illustrative policy on the test set. For each episode, the model ranks links by the maximum predicted outage probability over the horizon; the highest-risk link is the primary, and the policy switches it to the alternative with the lowest predicted risk. We then compare the actual outage risk of the primary and of the selected backup. Across five seeds, the backup is safer in 99.85\% of episodes, the mean risk drop is 0.053, and the aggregate risk decreases by 11.10\%, which captures 95.1\% of the oracle gain (11.67\%) obtained by selecting the truly safest backup. Table~\ref{tab:backup} summarizes the result.
+
+This analysis is deliberately risk-only: it ignores capacity, latency and policy constraints, so it is not a routing algorithm. It does show that the calibrated risk ranking is actionable at the top of the ranking, which is what operators need for protection switching. A production policy would add hysteresis, capacity checks and a safety margin, and would recalibrate thresholds for unseen scenarios as discussed next.
+
+\input{tables/backup}
+
+\subsection{Efficiency}
+Table~\ref{tab:efficiency} reports model size and inference cost. \sys{} stores one shared encoder plus 19.5\% link-private parameters (39{,}845 of 204{,}359), totaling 0.78\,MB. Batch-64 inference takes 8.7\,ms and 11.7\,MB of GPU memory, which fits edge-class deployment budgets; recurrent baselines have lower latency but larger activation memory. The shared-encoder design is the main deployment argument: onboarding a new technology requires a private adapter, residual decoder and calibration, not a full model.
+
+The asymptotic cost is modest. For $L$ links, window $T$, hidden $H$ and horizon $H_p$, the shared encoder costs $O(LTH^2)$, the graph costs $O(L^2H)$ per layer, and the decoder costs $O(LH H_p)$. Because $L=5$ and $H=64$, the dominant term is the per-link spectral encoder, which is why the optimized model is only 2.5$\times$ larger than a per-link BiLSTM while replacing five separate models. Latency is dominated by Python-level per-link loops rather than by tensor arithmetic; batching all links into a single tensor would reduce the 8.7\,ms further, which we leave as an engineering step.
+
+\input{tables/efficiency}
+
+\subsection{Cross-Scenario Domain Shift}
+Table~\ref{tab:e2} reports zero-shot transfer when training on S1--S2 and testing on S3--S6. \sys{} degrades much more than BiLSTM in relative terms (RD $+276\%$ versus $+37\%$), despite a lower IID error. The likely cause is the scenario embedding, which is never trained for S3--S6; BiLSTM has no scenario input and therefore does not rely on an unseen embedding. This result is a warning for deployment claims: environment-conditional components must be trained or regularized for unseen conditions. It also motivates domain-generalization remedies such as scenario dropout, adversarial scenario classifiers \cite{ganin2016dann} or invariant risk penalties \cite{arjovsky2019irm}.
+
+\input{tables/e2}
+
+\section{Discussion}\label{sec:discussion}
+\subsection{What the Results Say}
+The controlled benchmark supports three claims. First, structural shared--private decomposition works on the benchmark: the shared representation is link-invariant by construction and by measurement, and the model remains accurate. Second, the decomposition is parameter-efficient: one shared encoder plus a small private head per technology replaces one full model per technology. Third, uncertainty and risk outputs are usable: CRPS, PICP and AUPRC all improve together, which is not guaranteed by better NMSE alone.
+
+The public-data anchors and the controlled testbed delimit these claims sharply. The private branch is load-bearing on the user-space packet-level testbed (0.366 versus 0.751) and on public RAN PM counters (0.175 versus 0.219); the relative effect is smaller on RAN, but the CSI gain is a data-quantity effect and routing only $c_t$ does not improve accuracy. The default graph does not improve accuracy after structural decoupling, although a zero-initialized gate lowers mean NMSE by 2.5\% (not significant); physics constraints trade accuracy for consistency. We therefore treat the structural result as benchmark-scoped: the private branch transfers, but the strong synthetic effect is not evidence of deployment value.
+
+\subsection{Implications for Benchmarking}
+The benchmark shows that routing matters for representation leakage, not necessarily for accuracy. The real stress tests show that a shared--private design cannot be assumed to help: on UMa/UMi the joint gain is data, and on RAN PM the private branch carries only a small real effect while routing is accuracy-neutral. The practical implication is that structural ablations must be paired with matched-data controls and with a two-stream dataset; otherwise a data-quantity effect can masquerade as a representation effect, and a single-stream dataset can make the private branch look useless.
+
+\subsection{What a Deployment Claim Would Require}
+A deployment claim would need five ingredients that our study does not have: (1) a real dataset in which each link exposes both a common factor and a private observation stream; (2) matched-data controls, so that joint training is compared with separate parameters trained on the same number of windows; (3) private-branch and routing ablations on that dataset; (4) multi-split evaluation with confidence intervals; and (5) action or intervention labels if failover benefit is claimed. Until then, the correct conclusion is benchmark-scoped.
+
+\subsection{Recommendations for Controlled Studies}
+\begin{itemize}
+\item Start from the shared--private routing, not from capacity. Routing makes the structural claim testable; capacity makes the numbers competitive. The order matters because a large model trained on a leaking representation will look accurate while invalidating the mechanism claim.
+\item Calibrate per link before tuning the graph. The per-link affine calibration gives a 1.3$\times$ NMSE gain at 40 parameters per link and removes a large part of the scale mismatch that otherwise dominates training.
+\item Evaluate the graph jointly with its gate initialization. A default gated graph does not improve NMSE once the shared input is link-invariant, but a zero-initialized residual gate lowers mean NMSE by 2.5\% over no graph (not significant).
+\item Keep physics constraints optional. They reduce physical residuals by an order of magnitude but cost about 3\% NMSE; studies that audit physical consistency should enable them, while accuracy-oriented studies should not.
+\end{itemize}
+
+\subsection{Why Capacity Dominates}
+The optimization path suggests that the original model was under-parameterized rather than structurally weak. At hidden size 40 (83{,}599 parameters, almost identical to the 83{,}000-parameter BiLSTM) and 24 epochs, the model reaches NMSE 0.0078, still 3.1$\times$ better than the budget-matched BiLSTM (0.0243). At hidden size 64 it reaches 0.0041 at 24 epochs and 0.0023 at 48 epochs. The practical lesson is that shared--private comparisons should be made at a reasonable capacity; a 32-dimensional shared encoder cannot represent five technologies and will make the decomposition look useless. This is also a threat to any conclusion drawn at small scale, including ours.
+
+\subsection{Management Implication}
+For an operator, the actionable result is to share only the common factor across technologies and keep a small private residual branch per link. The RAN PM result supports this choice on public RAN counters (0.175 versus 0.219 without the private branch), while the CSI result warns that a sharing gain can be a data-quantity effect. The cautious policy is therefore: deploy the shared encoder only after a matched-data control, keep the private branch, and treat the routing constraint as a representation-invariance choice rather than an accuracy lever. Operational policy evaluation is therefore future work: this paper evaluates forecasting and risk ranking, not a capacity-constrained failover policy.
+
+\subsection{Lessons from Ablations}
+Three lessons are worth reporting. (i) The default graph's value disappears once the shared input is link-invariant, but a zero-initialized residual gate lowers mean NMSE by 2.5\% over no graph (not significant); graph structure must therefore be evaluated jointly with routing and initialization rather than in isolation. (ii) Physics constraints trade accuracy for consistency; the trade-off may be acceptable for safety but must be stated explicitly. (iii) Scenario conditioning helps in-distribution but hurts out-of-distribution; the field needs environment-invariant conditioning rather than more environment features.
+
+\subsection{Threats to Validity}
+\textbf{Benchmark scope.} The main benchmark is a synthetic generator; the UMa/UMi anchor is single-stream, and the RAN PM stress test uses proxy counters without action labels. The paper is therefore a controlled study, not a deployment evaluation. \textbf{Split variance.} The main model is validated on three split seeds; baselines remain single-split. \textbf{Limited baselines.} SCA-LLM, GPT4CP and Informer are evaluated with official checkpoints on the same CSI test file, not retrained in our pipeline. \textbf{No action data.} The benchmark contains no counterfactual actions, so failover and counterfactual risk reduction are not evaluated. \textbf{Physics constraints.} The physics loss is neutral at the current scale; we do not claim a physics benefit. \textbf{Domain shift.} The cross-scenario gap is the main open problem. \textbf{Compute.} All experiments use a single 8\,GB GPU at small scale; larger models may change the capacity conclusions.
+
+\section{Conclusion}\label{sec:conclusion}
+We present \sys{}, a shared--private multi-link spectral forecasting model, as a probe-verified controlled study. On the synthetic benchmark, the design yields link-invariant shared representations, strong in-distribution accuracy and calibrated outage risk at modest parameter cost. The paper's external validity is mixed across the two public datasets: on the SCA-LLM UMa/UMi CSI anchor, the joint-training gain is explained by additional data rather than sharing, while on public RAN PM counters removing the private branch raises NMSE from 0.175 to 0.219 and leaking private KPIs is slightly better; on a user-space packet-level testbed, removing the private branch raises NMSE from 0.366 to 0.751. We therefore make no deployment claim. The contribution is the benchmark, the structural probes, the public-data anchors, and a precise statement of the evidence a deployment claim would require.
+
+Future work has four concrete directions: (i) a real two-stream dataset with a common factor, per-link private observations and intervention labels; (ii) matched-data controls and multi-split evaluation on that dataset; (iii) action-conditioned counterfactual risk, which requires a simulator or logs with intervention labels; and (iv) environment-invariant conditioning, evaluated with the RD metric.
+
+\section*{Reproducibility}
+The generator, training pipeline, configuration files and analysis scripts are released with the paper; all tables can be regenerated from the provided JSON artifacts.
+
+\appendix
+\section{Reproducibility Checklist}
+\label{app:repro}
+\textbf{Code and data.} The synthetic benchmark is generated deterministically from a seed. The CSI anchor uses the public SCA-LLM UMa/UMi corpus, and the RAN PM pilot uses the public Zenodo 17815388 dataset (CC BY 4.0). Code, configuration files, preparation scripts and the JSON artifacts behind every table are available at \url{https://github.com/littlelittle-hero/SP-MLSWM}; processed public data are not redistributed.
+\textbf{Training.} All models use AdamW with learning rate $10^{-3}$, weight decay $10^{-4}$, batch size 64, gradient clipping at 1.0, and early stopping on the validation score. The optimized configuration uses hidden size 64, 48 epochs and patience 8; the default uses hidden size 32, 12 epochs and patience 3. Seeds are 42--46.
+\textbf{Evaluation.} NMSE, MAE, RMSE, PICP, CRPS, AUROC, AUPRC and F1 are implemented without external metric libraries; outage labels threshold the outage channel at 0.5. Cross-scenario experiments train on S1--S2 and test on S3--S6. Leave-one-link experiments hide the seven private features of the held-out link and keep the common factor, as motivated in Section~\ref{sec:results}.
+\textbf{Hardware.} All experiments run on one RTX 5060 Ti (8\,GB); the largest model has 204{,}359 parameters and 11.7\,MB peak inference memory.
+\textbf{Commands.} The main pipeline is \texttt{python -m sp\_mlswm all --optimized}; individual stages are \texttt{main}, \texttt{baselines}, \texttt{rq3}, \texttt{rq4}, \texttt{rq5}, \texttt{rq6}, and \texttt{compare}. Table generation is scripted, and the parity check against the reference implementation passes 34/34 checks.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+% Author biographies are moved to biographies_camera_ready.tex for the camera-ready version.
+
+\end{document}
+
+

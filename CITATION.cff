@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this code or benchmark, please cite the paper."
+title: "Probe-Verified Shared-Private Decoupling for Multi-Link Spectral Forecasting"
+authors:
+  - family-names: "Han"
+    given-names: "Chengzhuo"
+  - family-names: "Chen"
+    given-names: "Jingbing"
+  - family-names: "Yang"
+    given-names: "Tingting"
+version: "0.1.0"
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/littlelittle-hero/SP-MLSWM"
+

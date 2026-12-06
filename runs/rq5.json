@@ -1,0 +1,1202 @@
+{
+  "protocol": "five-fold leave-one-link-out; target physical constraint uses the same residual function and weights as visible links",
+  "summary": {
+    "fiber": {
+      "zero_shot": {
+        "nmse": 4.12117405815499,
+        "physical_residual": 0.8757331196963787
+      },
+      "data_only": {
+        "nmse": 3.7554691684515533,
+        "physical_residual": 0.880790538877249
+      },
+      "private_physics": {
+        "nmse": 3.755535982625581,
+        "physical_residual": 0.8054206101298332
+      }
+    },
+    "microwave": {
+      "zero_shot": {
+        "nmse": 0.07513777133217966,
+        "physical_residual": 0.5432149320542813
+      },
+      "data_only": {
+        "nmse": 0.06324436290307393,
+        "physical_residual": 0.5603748063743114
+      },
+      "private_physics": {
+        "nmse": 0.0632381696407194,
+        "physical_residual": 0.47919920188188553
+      }
+    },
+    "5g": {
+      "zero_shot": {
+        "nmse": 0.15140526387052627,
+        "physical_residual": 0.5519500603973866
+      },
+      "data_only": {
+        "nmse": 0.14968738823503253,
+        "physical_residual": 0.5523396240770817
+      },
+      "private_physics": {
+        "nmse": 0.1496949865663842,
+        "physical_residual": 0.47731393089890484
+      }
+    },
+    "satellite": {
+      "zero_shot": {
+        "nmse": 0.897747033940399,
+        "physical_residual": 0.3332343053817749
+      },
+      "data_only": {
+        "nmse": 0.8904474717842531,
+        "physical_residual": 0.3196965128183365
+      },
+      "private_physics": {
+        "nmse": 0.8904483774544442,
+        "physical_residual": 0.27541425904631617
+      }
+    },
+    "mesh": {
+      "zero_shot": {
+        "nmse": 0.478341665395179,
+        "physical_residual": 0.6460141125023366
+      },
+      "data_only": {
+        "nmse": 0.5031989266863396,
+        "physical_residual": 0.6638706839382649
+      },
+      "private_physics": {
+        "nmse": 0.503202614228764,
+        "physical_residual": 0.5911509568095207
+      }
+    }
+  },
+  "rows": [
+    {
+      "target_link": "fiber",
+      "seed": 42,
+      "setting": "data_only",
+      "nmse": 0.9254891134783514,
+      "mae": 2.3798598268784175,
+      "physical_components": {
+        "supervision": 0.2888142466545105,
+        "capacity": 0.0,
+        "path": 3.49662766456604,
+        "queue": 0.7395379185676575,
+        "range": 0.0
+      },
+      "physical_residual": 0.9483181029558183
+    },
+    {
+      "target_link": "fiber",
+      "seed": 42,
+      "setting": "private_physics",
+      "nmse": 0.925519099696036,
+      "mae": 2.3799152496065066,
+      "physical_components": {
+        "supervision": 0.264191722869873,
+        "capacity": 0.0,
+        "path": 3.205086326599121,
+        "queue": 0.7123043894767761,
+        "range": 0.0
+      },
+      "physical_residual": 0.8759452462196351
+    },
+    {
+      "target_link": "fiber",
+      "seed": 42,
+      "setting": "zero_shot",
+      "nmse": 1.4490053324200598,
+      "mae": 3.024871845009886,
+      "physical_components": {
+        "supervision": 0.2892102301120758,
+        "capacity": 0.0,
+        "path": 3.5059961795806887,
+        "queue": 0.7416985273361206,
+        "range": 0.0
+      },
+      "physical_residual": 0.9507625219225884
+    },
+    {
+      "target_link": "fiber",
+      "seed": 43,
+      "setting": "data_only",
+      "nmse": 3.3160212977021177,
+      "mae": 4.5054966036235085,
+      "physical_components": {
+        "supervision": 0.2984181582927704,
+        "capacity": 0.0,
+        "path": 3.2272263526916505,
+        "queue": 0.6749201655387879,
+        "range": 0.0
+      },
+      "physical_residual": 0.8848756590485574
+    },
+    {
+      "target_link": "fiber",
+      "seed": 43,
+      "setting": "private_physics",
+      "nmse": 3.315989316461553,
+      "mae": 4.505493154318701,
+      "physical_components": {
+        "supervision": 0.27063838243484495,
+        "capacity": 0.0,
+        "path": 2.950004720687866,
+        "queue": 0.64596506357193,
+        "range": 0.0
+      },
+      "physical_residual": 0.8139173907041549
+    },
+    {
+      "target_link": "fiber",
+      "seed": 43,
+      "setting": "zero_shot",
+      "nmse": 2.8589057392549093,
+      "mae": 4.1740499237437305,
+      "physical_components": {
+        "supervision": 0.2807937741279602,
+        "capacity": 0.0,
+        "path": 3.048081636428833,
+        "queue": 0.69339679479599,
+        "range": 0.0
+      },
+      "physical_residual": 0.8465735071897507
+    },
+    {
+      "target_link": "fiber",
+      "seed": 44,
+      "setting": "data_only",
+      "nmse": 8.166484742347249,
+      "mae": 6.729680924884509,
+      "physical_components": {
+        "supervision": 0.23580367863178253,
+        "capacity": 0.0,
+        "path": 2.743211841583252,
+        "queue": 0.6904582500457763,
+        "range": 0.0
+      },
+      "physical_residual": 0.7692653058469296
+    },
+    {
+      "target_link": "fiber",
+      "seed": 44,
+      "setting": "private_physics",
+      "nmse": 8.166569645651064,
+      "mae": 6.72972034829482,
+      "physical_components": {
+        "supervision": 0.2178463101387024,
+        "capacity": 0.0,
+        "path": 2.48103666305542,
+        "queue": 0.6619388341903687,
+        "range": 0.0
+      },
+      "physical_residual": 0.7048413079977036
+    },
+    {
+      "target_link": "fiber",
+      "seed": 44,
+      "setting": "zero_shot",
+      "nmse": 8.80018325465683,
+      "mae": 6.9443432089723185,
+      "physical_components": {
+        "supervision": 0.24439290463924407,
+        "capacity": 0.0,
+        "path": 2.9032458305358886,
+        "queue": 0.6647468686103821,
+        "range": 0.0
+      },
+      "physical_residual": 0.7991360564529896
+    },
+    {
+      "target_link": "fiber",
+      "seed": 45,
+      "setting": "data_only",
+      "nmse": 5.123957772100562,
+      "mae": 5.087554522401072,
+      "physical_components": {
+        "supervision": 0.2661465346813202,
+        "capacity": 0.0,
+        "path": 3.2379246234893797,
+        "queue": 0.7255868077278137,
+        "range": 0.0
+      },
+      "physical_residual": 0.8858535733819008
+    },
+    {
+      "target_link": "fiber",
+      "seed": 45,
+      "setting": "private_physics",
+      "nmse": 5.124231939710884,
+      "mae": 5.087723012171486,
+      "physical_components": {
+        "supervision": 0.24302334189414979,
+        "capacity": 0.0,
+        "path": 2.9634493827819823,
+        "queue": 0.6999836802482605,
+        "range": 0.0
+      },
+      "physical_residual": 0.817744782269001
+    },
+    {
+      "target_link": "fiber",
+      "seed": 45,
+      "setting": "zero_shot",
+      "nmse": 5.085347819661014,
+      "mae": 5.11756957254292,
+      "physical_components": {
+        "supervision": 0.2805051445960999,
+        "capacity": 0.0,
+        "path": 3.2218602657318116,
+        "queue": 0.7676629781723022,
+        "range": 0.0
+      },
+      "physical_residual": 0.8960814493894578
+    },
+    {
+      "target_link": "fiber",
+      "seed": 46,
+      "setting": "data_only",
+      "nmse": 1.2453929166294826,
+      "mae": 2.8235461550501877,
+      "physical_components": {
+        "supervision": 0.3117870450019836,
+        "capacity": 0.0,
+        "path": 3.231831693649292,
+        "queue": 0.8007412433624268,
+        "range": 0.0
+      },
+      "physical_residual": 0.915640053153038
+    },
+    {
+      "target_link": "fiber",
+      "seed": 46,
+      "setting": "private_physics",
+      "nmse": 1.245369911608367,
+      "mae": 2.8235408446797923,
+      "physical_components": {
+        "supervision": 0.2802367329597473,
+        "capacity": 0.0,
+        "path": 2.8154890537261963,
+        "queue": 0.7673682808876038,
+        "range": 0.0
+      },
+      "physical_residual": 0.8146543234586716
+    },
+    {
+      "target_link": "fiber",
+      "seed": 46,
+      "setting": "zero_shot",
+      "nmse": 2.4124281447821403,
+      "mae": 3.8466477193950137,
+      "physical_components": {
+        "supervision": 0.29173463582992554,
+        "capacity": 0.0,
+        "path": 3.165313243865967,
+        "queue": 0.7547114610671997,
+        "range": 0.0
+      },
+      "physical_residual": 0.8861120635271073
+    },
+    {
+      "target_link": "microwave",
+      "seed": 42,
+      "setting": "data_only",
+      "nmse": 0.08875931285766774,
+      "mae": 1.3610196801742223,
+      "physical_components": {
+        "supervision": 0.21717693507671357,
+        "capacity": 0.0,
+        "path": 2.2503729343414305,
+        "queue": 0.6487466931343079,
+        "range": 0.0
+      },
+      "physical_residual": 0.6558358527719974
+    },
+    {
+      "target_link": "microwave",
+      "seed": 42,
+      "setting": "private_physics",
+      "nmse": 0.08876317775092522,
+      "mae": 1.3610679899291214,
+      "physical_components": {
+        "supervision": 0.19320427179336547,
+        "capacity": 0.0,
+        "path": 1.8281341791152954,
+        "queue": 0.6405340552330017,
+        "range": 0.0
+      },
+      "physical_residual": 0.5613551419973374
+    },
+    {
+      "target_link": "microwave",
+      "seed": 42,
+      "setting": "zero_shot",
+      "nmse": 0.15871879059290858,
+      "mae": 1.7851828963668257,
+      "physical_components": {
+        "supervision": 0.20222548842430116,
+        "capacity": 0.0,
+        "path": 2.0272013187408446,
+        "queue": 0.6346356630325317,
+        "range": 0.0
+      },
+      "physical_residual": 0.6031463173031807
+    },
+    {
+      "target_link": "microwave",
+      "seed": 43,
+      "setting": "data_only",
+      "nmse": 0.08355042318375806,
+      "mae": 1.4593479039568553,
+      "physical_components": {
+        "supervision": 0.18119853734970093,
+        "capacity": 0.0,
+        "path": 1.670645546913147,
+        "queue": 0.6845595717430115,
+        "range": 0.0
+      },
+      "physical_residual": 0.5344605118036271
+    },
+    {
+      "target_link": "microwave",
+      "seed": 43,
+      "setting": "private_physics",
+      "nmse": 0.08354745379454137,
+      "mae": 1.4593328449156702,
+      "physical_components": {
+        "supervision": 0.1616769999265671,
+        "capacity": 0.0,
+        "path": 1.3337838172912597,
+        "queue": 0.6575048089027404,
+        "range": 0.0
+      },
+      "physical_residual": 0.4548446752130985
+    },
+    {
+      "target_link": "microwave",
+      "seed": 43,
+      "setting": "zero_shot",
+      "nmse": 0.049465802133160465,
+      "mae": 1.1263307359483508,
+      "physical_components": {
+        "supervision": 0.17912037670612335,
+        "capacity": 0.0,
+        "path": 1.6578901290893555,
+        "queue": 0.6612098336219787,
+        "range": 0.0
+      },
+      "physical_residual": 0.52651212438941
+    },
+    {
+      "target_link": "microwave",
+      "seed": 44,
+      "setting": "data_only",
+      "nmse": 0.05209302634625479,
+      "mae": 1.0398544175110254,
+      "physical_components": {
+        "supervision": 0.21546976566314696,
+        "capacity": 0.0,
+        "path": 2.062301445007324,
+        "queue": 0.6535719394683838,
+        "range": 0.0
+      },
+      "physical_residual": 0.618589094877243
+    },
+    {
+      "target_link": "microwave",
+      "seed": 44,
+      "setting": "private_physics",
+      "nmse": 0.0520850418063003,
+      "mae": 1.0398644986889525,
+      "physical_components": {
+        "supervision": 0.18835192024707795,
+        "capacity": 0.0,
+        "path": 1.6438053846359253,
+        "queue": 0.6301949858665467,
+        "range": 0.0
+      },
+      "physical_residual": 0.5207232461869717
+    },
+    {
+      "target_link": "microwave",
+      "seed": 44,
+      "setting": "zero_shot",
+      "nmse": 0.04949355995408677,
+      "mae": 1.1049997635829596,
+      "physical_components": {
+        "supervision": 0.21235552430152893,
+        "capacity": 0.0,
+        "path": 1.9884994506835938,
+        "queue": 0.6619398832321167,
+        "range": 0.0
+      },
+      "physical_residual": 0.6044123002886773
+    },
+    {
+      "target_link": "microwave",
+      "seed": 45,
+      "setting": "data_only",
+      "nmse": 0.05233896911344738,
+      "mae": 1.090174359532304,
+      "physical_components": {
+        "supervision": 0.22557792365550994,
+        "capacity": 0.0,
+        "path": 1.8892102241516113,
+        "queue": 0.7629759907722473,
+        "range": 0.0
+      },
+      "physical_residual": 0.6093895162642002
+    },
+    {
+      "target_link": "microwave",
+      "seed": 45,
+      "setting": "private_physics",
+      "nmse": 0.05233279456504147,
+      "mae": 1.0901073891845547,
+      "physical_components": {
+        "supervision": 0.20116176307201386,
+        "capacity": 0.0,
+        "path": 1.6083736419677734,
+        "queue": 0.7231529831886292,
+        "range": 0.0
+      },
+      "physical_residual": 0.5367119421064854
+    },
+    {
+      "target_link": "microwave",
+      "seed": 45,
+      "setting": "zero_shot",
+      "nmse": 0.048464588953822677,
+      "mae": 0.9991166291413484,
+      "physical_components": {
+        "supervision": 0.2130570352077484,
+        "capacity": 0.0,
+        "path": 1.843288278579712,
+        "queue": 0.723515510559082,
+        "range": 0.0
+      },
+      "physical_residual": 0.5879307201504708
+    },
+    {
+      "target_link": "microwave",
+      "seed": 46,
+      "setting": "data_only",
+      "nmse": 0.03948008301424172,
+      "mae": 1.0105651207506123,
+      "physical_components": {
+        "supervision": 0.1701990097761154,
+        "capacity": 0.0,
+        "path": 0.9968267321586609,
+        "queue": 0.6233202815055847,
+        "range": 0.0
+      },
+      "physical_residual": 0.3835990561544895
+    },
+    {
+      "target_link": "microwave",
+      "seed": 46,
+      "setting": "private_physics",
+      "nmse": 0.03946238028678868,
+      "mae": 1.0103919320331831,
+      "physical_components": {
+        "supervision": 0.15439408719539643,
+        "capacity": 0.0,
+        "path": 0.7447674512863159,
+        "queue": 0.5968479156494141,
+        "range": 0.0
+      },
+      "physical_residual": 0.3223610039055348
+    },
+    {
+      "target_link": "microwave",
+      "seed": 46,
+      "setting": "zero_shot",
+      "nmse": 0.0695461150269199,
+      "mae": 1.2837673516921055,
+      "physical_components": {
+        "supervision": 0.16797470450401306,
+        "capacity": 0.0,
+        "path": 1.0476307153701783,
+        "queue": 0.6287795424461364,
+        "range": 0.0
+      },
+      "physical_residual": 0.3940731981396675
+    },
+    {
+      "target_link": "5g",
+      "seed": 42,
+      "setting": "data_only",
+      "nmse": 0.19696637395053307,
+      "mae": 3.03604393931032,
+      "physical_components": {
+        "supervision": 0.19137643575668334,
+        "capacity": 0.0,
+        "path": 1.3037070035934448,
+        "queue": 0.6706254243850708,
+        "range": 0.0
+      },
+      "physical_residual": 0.46184823811054226
+    },
+    {
+      "target_link": "5g",
+      "seed": 42,
+      "setting": "private_physics",
+      "nmse": 0.1969685699373337,
+      "mae": 3.0360618435407813,
+      "physical_components": {
+        "supervision": 0.17768834829330443,
+        "capacity": 0.0,
+        "path": 1.1035174965858459,
+        "queue": 0.6481811046600342,
+        "range": 0.0
+      },
+      "physical_residual": 0.4125306421518326
+    },
+    {
+      "target_link": "5g",
+      "seed": 42,
+      "setting": "zero_shot",
+      "nmse": 0.14061100339615623,
+      "mae": 2.5792813148027585,
+      "physical_components": {
+        "supervision": 0.1996256470680237,
+        "capacity": 0.0,
+        "path": 1.1268599390983582,
+        "queue": 0.6786412358283996,
+        "range": 0.0
+      },
+      "physical_residual": 0.4309692114591599
+    },
+    {
+      "target_link": "5g",
+      "seed": 43,
+      "setting": "data_only",
+      "nmse": 0.10917052144863577,
+      "mae": 2.141514287293338,
+      "physical_components": {
+        "supervision": 0.23423311114311218,
+        "capacity": 0.0,
+        "path": 1.9609859466552735,
+        "queue": 0.7210270762443542,
+        "range": 0.0
+      },
+      "physical_residual": 0.6183841934800148
+    },
+    {
+      "target_link": "5g",
+      "seed": 43,
+      "setting": "private_physics",
+      "nmse": 0.1091924243484853,
+      "mae": 2.141789023446854,
+      "physical_components": {
+        "supervision": 0.20736671686172486,
+        "capacity": 0.0,
+        "path": 1.5551498651504516,
+        "queue": 0.6971628665924072,
+        "range": 0.0
+      },
+      "physical_residual": 0.5230408972501754
+    },
+    {
+      "target_link": "5g",
+      "seed": 43,
+      "setting": "zero_shot",
+      "nmse": 0.18505072841928719,
+      "mae": 2.9070454915364583,
+      "physical_components": {
+        "supervision": 0.23889224827289582,
+        "capacity": 0.0,
+        "path": 2.1523420572280885,
+        "queue": 0.7279640197753906,
+        "range": 0.0
+      },
+      "physical_residual": 0.6596735022962094
+    },
+    {
+      "target_link": "5g",
+      "seed": 44,
+      "setting": "data_only",
+      "nmse": 0.13439524355534527,
+      "mae": 2.45134145607589,
+      "physical_components": {
+        "supervision": 0.18354115188121795,
+        "capacity": 0.0,
+        "path": 1.6020555734634399,
+        "queue": 0.6084847569465637,
+        "range": 0.0
+      },
+      "physical_residual": 0.5063474692404271
+    },
+    {
+      "target_link": "5g",
+      "seed": 44,
+      "setting": "private_physics",
+      "nmse": 0.1343973048079341,
+      "mae": 2.4513810743621787,
+      "physical_components": {
+        "supervision": 0.1633678197860718,
+        "capacity": 0.0,
+        "path": 1.3151531219482422,
+        "queue": 0.582983934879303,
+        "range": 0.0
+      },
+      "physical_residual": 0.4368061482906342
+    },
+    {
+      "target_link": "5g",
+      "seed": 44,
+      "setting": "zero_shot",
+      "nmse": 0.15619283703593667,
+      "mae": 2.6924431694878472,
+      "physical_components": {
+        "supervision": 0.1831640273332596,
+        "capacity": 0.0,
+        "path": 1.5905891180038452,
+        "queue": 0.6287187814712525,
+        "range": 0.0
+      },
+      "physical_residual": 0.5079689894616604
+    },
+    {
+      "target_link": "5g",
+      "seed": 45,
+      "setting": "data_only",
+      "nmse": 0.18328474410741372,
+      "mae": 2.824551028157864,
+      "physical_components": {
+        "supervision": 0.23449233472347258,
+        "capacity": 0.0,
+        "path": 2.0114190578460693,
+        "queue": 0.7360735654830932,
+        "range": 0.0
+      },
+      "physical_residual": 0.631570841819048
+    },
+    {
+      "target_link": "5g",
+      "seed": 45,
+      "setting": "private_physics",
+      "nmse": 0.18328851282225345,
+      "mae": 2.824613071797299,
+      "physical_components": {
+        "supervision": 0.2018817514181137,
+        "capacity": 0.0,
+        "path": 1.6172298431396483,
+        "queue": 0.7053134918212891,
+        "range": 0.0
+      },
+      "physical_residual": 0.5351672799885273
+    },
+    {
+      "target_link": "5g",
+      "seed": 45,
+      "setting": "zero_shot",
+      "nmse": 0.17699225577659106,
+      "mae": 2.7654951872649014,
+      "physical_components": {
+        "supervision": 0.21913635432720185,
+        "capacity": 0.0,
+        "path": 1.8853688955307006,
+        "queue": 0.722448205947876,
+        "range": 0.0
+      },
+      "physical_residual": 0.598261144310236
+    },
+    {
+      "target_link": "5g",
+      "seed": 46,
+      "setting": "data_only",
+      "nmse": 0.12462005811323469,
+      "mae": 2.45970230784605,
+      "physical_components": {
+        "supervision": 0.20488588511943817,
+        "capacity": 0.0,
+        "path": 1.6916504621505737,
+        "queue": 0.6675361275672913,
+        "range": 0.0
+      },
+      "physical_residual": 0.5435473777353763
+    },
+    {
+      "target_link": "5g",
+      "seed": 46,
+      "setting": "private_physics",
+      "nmse": 0.12462812091591442,
+      "mae": 2.4597822362283486,
+      "physical_components": {
+        "supervision": 0.18722920417785643,
+        "capacity": 0.0,
+        "path": 1.4189945459365845,
+        "queue": 0.6484777808189393,
+        "range": 0.0
+      },
+      "physical_residual": 0.4790246868133545
+    },
+    {
+      "target_link": "5g",
+      "seed": 46,
+      "setting": "zero_shot",
+      "nmse": 0.0981794947246602,
+      "mae": 2.193055753354673,
+      "physical_components": {
+        "supervision": 0.20565133690834045,
+        "capacity": 0.0,
+        "path": 1.7757508039474488,
+        "queue": 0.6787466287612915,
+        "range": 0.0
+      },
+      "physical_residual": 0.5628774544596673
+    },
+    {
+      "target_link": "satellite",
+      "seed": 42,
+      "setting": "data_only",
+      "nmse": 0.8361353822128186,
+      "mae": 18.81035683194644,
+      "physical_components": {
+        "supervision": 0.20238200724124908,
+        "capacity": 0.0,
+        "path": 0.6492176175117492,
+        "queue": 0.7402900218963623,
+        "range": 0.0
+      },
+      "physical_residual": 0.34873523041605947
+    },
+    {
+      "target_link": "satellite",
+      "seed": 42,
+      "setting": "private_physics",
+      "nmse": 0.836136557896483,
+      "mae": 18.810375306189137,
+      "physical_components": {
+        "supervision": 0.18677437603473662,
+        "capacity": 0.0,
+        "path": 0.39577098488807677,
+        "queue": 0.7063226819038391,
+        "range": 0.0
+      },
+      "physical_residual": 0.285789764970541
+    },
+    {
+      "target_link": "satellite",
+      "seed": 42,
+      "setting": "zero_shot",
+      "nmse": 0.838710375377181,
+      "mae": 18.793086751302084,
+      "physical_components": {
+        "supervision": 0.2057257890701294,
+        "capacity": 0.0,
+        "path": 0.7654579043388366,
+        "queue": 0.7320759177207947,
+        "range": 0.0
+      },
+      "physical_residual": 0.3715107905864716
+    },
+    {
+      "target_link": "satellite",
+      "seed": 43,
+      "setting": "data_only",
+      "nmse": 0.8616999990892671,
+      "mae": 19.152098673970308,
+      "physical_components": {
+        "supervision": 0.19242354929447175,
+        "capacity": 0.0,
+        "path": 0.7665081739425659,
+        "queue": 0.6958550810813904,
+        "range": 0.0
+      },
+      "physical_residual": 0.3598208932578564
+    },
+    {
+      "target_link": "satellite",
+      "seed": 43,
+      "setting": "private_physics",
+      "nmse": 0.8617009019468179,
+      "mae": 19.15211410814775,
+      "physical_components": {
+        "supervision": 0.17589738965034485,
+        "capacity": 0.0,
+        "path": 0.6013460695743561,
+        "queue": 0.6712841153144836,
+        "range": 0.0
+      },
+      "physical_residual": 0.31609012335538866
+    },
+    {
+      "target_link": "satellite",
+      "seed": 43,
+      "setting": "zero_shot",
+      "nmse": 0.8782741463669149,
+      "mae": 19.284550871672455,
+      "physical_components": {
+        "supervision": 0.1883429080247879,
+        "capacity": 0.0,
+        "path": 0.9034372687339782,
+        "queue": 0.678377366065979,
+        "range": 0.0
+      },
+      "physical_residual": 0.3822829447686672
+    },
+    {
+      "target_link": "satellite",
+      "seed": 44,
+      "setting": "data_only",
+      "nmse": 0.905981761478682,
+      "mae": 19.599018900787236,
+      "physical_components": {
+        "supervision": 0.19796828031539918,
+        "capacity": 0.0,
+        "path": 0.5993372797966003,
+        "queue": 0.6789703965187073,
+        "range": 0.0
+      },
+      "physical_residual": 0.32495043337345125
+    },
+    {
+      "target_link": "satellite",
+      "seed": 44,
+      "setting": "private_physics",
+      "nmse": 0.9059823549457949,
+      "mae": 19.59902482501696,
+      "physical_components": {
+        "supervision": 0.1819930374622345,
+        "capacity": 0.0,
+        "path": 0.4078180730342865,
+        "queue": 0.6514113783836365,
+        "range": 0.0
+      },
+      "physical_residual": 0.2755434533953667
+    },
+    {
+      "target_link": "satellite",
+      "seed": 44,
+      "setting": "zero_shot",
+      "nmse": 0.8997236202687083,
+      "mae": 19.483879334249615,
+      "physical_components": {
+        "supervision": 0.19521988332271575,
+        "capacity": 0.0,
+        "path": 0.6662861704826355,
+        "queue": 0.6639368653297424,
+        "range": 0.0
+      },
+      "physical_residual": 0.3343715663254261
+    },
+    {
+      "target_link": "satellite",
+      "seed": 45,
+      "setting": "data_only",
+      "nmse": 0.9194655171053057,
+      "mae": 19.88990111369283,
+      "physical_components": {
+        "supervision": 0.17677887678146362,
+        "capacity": 0.0,
+        "path": 0.3881098747253418,
+        "queue": 0.6817176461219787,
+        "range": 0.0
+      },
+      "physical_residual": 0.2758381110429764
+    },
+    {
+      "target_link": "satellite",
+      "seed": 45,
+      "setting": "private_physics",
+      "nmse": 0.9194664171502163,
+      "mae": 19.889945662341354,
+      "physical_components": {
+        "supervision": 0.16452023088932038,
+        "capacity": 0.0,
+        "path": 0.2790172576904297,
+        "queue": 0.6601348042488098,
+        "range": 0.0
+      },
+      "physical_residual": 0.24541249319911002
+    },
+    {
+      "target_link": "satellite",
+      "seed": 45,
+      "setting": "zero_shot",
+      "nmse": 0.9167273068008828,
+      "mae": 19.709705041956017,
+      "physical_components": {
+        "supervision": 0.1776682496070862,
+        "capacity": 0.0,
+        "path": 0.49554494619369505,
+        "queue": 0.6554340362548828,
+        "range": 0.0
+      },
+      "physical_residual": 0.29237968385219576
+    },
+    {
+      "target_link": "satellite",
+      "seed": 46,
+      "setting": "data_only",
+      "nmse": 0.9289546990351918,
+      "mae": 19.880192938131085,
+      "physical_components": {
+        "supervision": 0.17838626503944396,
+        "capacity": 0.0,
+        "path": 0.37681971192359925,
+        "queue": 0.7566938042640686,
+        "range": 0.0
+      },
+      "physical_residual": 0.289137896001339
+    },
+    {
+      "target_link": "satellite",
+      "seed": 46,
+      "setting": "private_physics",
+      "nmse": 0.9289556553329092,
+      "mae": 19.88020186345087,
+      "physical_components": {
+        "supervision": 0.16838057935237885,
+        "capacity": 0.0,
+        "path": 0.2437736749649048,
+        "queue": 0.7327376127243042,
+        "range": 0.0
+      },
+      "physical_residual": 0.2542354603111744
+    },
+    {
+      "target_link": "satellite",
+      "seed": 46,
+      "setting": "zero_shot",
+      "nmse": 0.9552997208883077,
+      "mae": 20.134832085503472,
+      "physical_components": {
+        "supervision": 0.18166255950927734,
+        "capacity": 0.0,
+        "path": 0.3575595796108246,
+        "queue": 0.7526636481285095,
+        "range": 0.0
+      },
+      "physical_residual": 0.2856265413761139
+    },
+    {
+      "target_link": "mesh",
+      "seed": 42,
+      "setting": "data_only",
+      "nmse": 0.5525848730229563,
+      "mae": 7.594248395313248,
+      "physical_components": {
+        "supervision": 0.24525296092033386,
+        "capacity": 0.0,
+        "path": 2.4333637714385987,
+        "queue": 0.8153032660484314,
+        "range": 0.0
+      },
+      "physical_residual": 0.735571943819523
+    },
+    {
+      "target_link": "mesh",
+      "seed": 42,
+      "setting": "private_physics",
+      "nmse": 0.5525879471609868,
+      "mae": 7.5942798482960665,
+      "physical_components": {
+        "supervision": 0.22054512798786163,
+        "capacity": 0.0,
+        "path": 2.1272892475128176,
+        "queue": 0.7806136727333068,
+        "range": 0.0
+      },
+      "physical_residual": 0.6587713788449765
+    },
+    {
+      "target_link": "mesh",
+      "seed": 42,
+      "setting": "zero_shot",
+      "nmse": 0.5131492045489202,
+      "mae": 7.29934383439429,
+      "physical_components": {
+        "supervision": 0.2338329792022705,
+        "capacity": 0.0,
+        "path": 2.345404624938965,
+        "queue": 0.8069499254226684,
+        "range": 0.0
+      },
+      "physical_residual": 0.7123124527931214
+    },
+    {
+      "target_link": "mesh",
+      "seed": 43,
+      "setting": "data_only",
+      "nmse": 0.5334395484077571,
+      "mae": 7.513195461697048,
+      "physical_components": {
+        "supervision": 0.20592084527015686,
+        "capacity": 0.0,
+        "path": 2.006027340888977,
+        "queue": 0.7245105147361756,
+        "range": 0.0
+      },
+      "physical_residual": 0.6181798669695855
+    },
+    {
+      "target_link": "mesh",
+      "seed": 43,
+      "setting": "private_physics",
+      "nmse": 0.533442831757959,
+      "mae": 7.513240711899096,
+      "physical_components": {
+        "supervision": 0.18802205324172974,
+        "capacity": 0.0,
+        "path": 1.7023093223571777,
+        "queue": 0.6976245641708374,
+        "range": 0.0
+      },
+      "physical_residual": 0.5457944959402085
+    },
+    {
+      "target_link": "mesh",
+      "seed": 43,
+      "setting": "zero_shot",
+      "nmse": 0.38509364766544024,
+      "mae": 6.273649427625868,
+      "physical_components": {
+        "supervision": 0.20304608345031738,
+        "capacity": 0.0,
+        "path": 1.9747254371643066,
+        "queue": 0.7035057425498963,
+        "range": 0.0
+      },
+      "physical_residual": 0.6067123651504517
+    },
+    {
+      "target_link": "mesh",
+      "seed": 44,
+      "setting": "data_only",
+      "nmse": 0.5481064203509395,
+      "mae": 7.494557854468491,
+      "physical_components": {
+        "supervision": 0.18342593014240266,
+        "capacity": 0.0,
+        "path": 2.0104916095733643,
+        "queue": 0.7106715917587281,
+        "range": 0.0
+      },
+      "physical_residual": 0.6084317158162594
+    },
+    {
+      "target_link": "mesh",
+      "seed": 44,
+      "setting": "private_physics",
+      "nmse": 0.5481101306647569,
+      "mae": 7.494599518952547,
+      "physical_components": {
+        "supervision": 0.17234205305576325,
+        "capacity": 0.0,
+        "path": 1.757219672203064,
+        "queue": 0.7002752542495727,
+        "range": 0.0
+      },
+      "physical_residual": 0.5518187038600445
+    },
+    {
+      "target_link": "mesh",
+      "seed": 44,
+      "setting": "zero_shot",
+      "nmse": 0.5677177221740407,
+      "mae": 7.629057632257909,
+      "physical_components": {
+        "supervision": 0.17326215505599976,
+        "capacity": 0.0,
+        "path": 1.885422134399414,
+        "queue": 0.6820327162742614,
+        "range": 0.0
+      },
+      "physical_residual": 0.574132724404335
+    },
+    {
+      "target_link": "mesh",
+      "seed": 45,
+      "setting": "data_only",
+      "nmse": 0.3773170475709653,
+      "mae": 6.652800578267182,
+      "physical_components": {
+        "supervision": 0.22933512628078462,
+        "capacity": 0.0,
+        "path": 2.3139421939849854,
+        "queue": 0.7790487170219421,
+        "range": 0.0
+      },
+      "physical_residual": 0.6988654763996601
+    },
+    {
+      "target_link": "mesh",
+      "seed": 45,
+      "setting": "private_physics",
+      "nmse": 0.3773227361495337,
+      "mae": 6.652884491863226,
+      "physical_components": {
+        "supervision": 0.20273499488830565,
+        "capacity": 0.0,
+        "path": 2.0222455263137817,
+        "queue": 0.727847695350647,
+        "range": 0.0
+      },
+      "physical_residual": 0.6209758925437927
+    },
+    {
+      "target_link": "mesh",
+      "seed": 45,
+      "setting": "zero_shot",
+      "nmse": 0.4300048929588887,
+      "mae": 7.058746036482446,
+      "physical_components": {
+        "supervision": 0.21891443729400634,
+        "capacity": 0.0,
+        "path": 2.1921175956726073,
+        "queue": 0.7368023157119751,
+        "range": 0.0
+      },
+      "physical_residual": 0.6624040353298187
+    },
+    {
+      "target_link": "mesh",
+      "seed": 46,
+      "setting": "data_only",
+      "nmse": 0.5045467440790792,
+      "mae": 7.253605575853838,
+      "physical_components": {
+        "supervision": 0.22270377576351166,
+        "capacity": 0.0,
+        "path": 2.1348673343658446,
+        "queue": 0.7669231414794921,
+        "range": 0.0
+      },
+      "physical_residual": 0.6583044166862965
+    },
+    {
+      "target_link": "mesh",
+      "seed": 46,
+      "setting": "private_physics",
+      "nmse": 0.5045494254105836,
+      "mae": 7.253640517116659,
+      "physical_components": {
+        "supervision": 0.19718389511108397,
+        "capacity": 0.0,
+        "path": 1.8178702354431153,
+        "queue": 0.7290295124053955,
+        "range": 0.0
+      },
+      "physical_residual": 0.5783943128585816
+    },
+    {
+      "target_link": "mesh",
+      "seed": 46,
+      "setting": "zero_shot",
+      "nmse": 0.4957428596286052,
+      "mae": 7.166763870804398,
+      "physical_components": {
+        "supervision": 0.2251053899526596,
+        "capacity": 0.0,
+        "path": 2.217812013626099,
+        "queue": 0.7607984781265259,
+        "range": 0.0
+      },
+      "physical_residual": 0.6745089848339558
+    }
+  ]
+}

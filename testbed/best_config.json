@@ -1,0 +1,43 @@
+{
+  "emulator": "shared 120 s congestion wave + per-link AR(2) private delay",
+  "split": "chronological 70/15/15",
+  "model": "sp_gated",
+  "pooling": "last",
+  "clean_shared_decoder": true,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "results": {
+    "full": 0.3659,
+    "no_private": 0.7514,
+    "private_fusion": 0.3871,
+    "leak": 0.3558
+  },
+  "diagnostics": {
+    "persistence": 0.7590272396014067,
+    "c_t_mean_linear": 0.37266161975222645,
+    "pca_share": 0.588910111666527,
+    "private_only_ridge": 0.36057497429438246,
+    "headroom": 0.5249512066474271
+  },
+  "ct_concat": true,
+  "activations": false,
+  "linear_head": {
+    "sgd": 0.3689,
+    "analytical_3d": 0.3147,
+    "ct_last_only": 0.373
+  },
+  "param_baselines": {
+    "GRU": {
+      "nmse": 0.3392,
+      "params": 341004
+    },
+    "LSTM": {
+      "nmse": 0.3423,
+      "params": 453900
+    }
+  },
+  "params": 44841
+}

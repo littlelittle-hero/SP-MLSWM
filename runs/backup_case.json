@@ -1,0 +1,66 @@
+{
+  "summary": {
+    "risk_reduction_rate": {
+      "mean": 0.9985185146331788,
+      "std": 0.0018144416050560608
+    },
+    "mean_risk_drop": {
+      "mean": 0.05325386896729469,
+      "std": 0.0006145419630325153
+    },
+    "relative_drop": {
+      "mean": 0.11097881346940994,
+      "std": 0.0011584541033962162
+    },
+    "oracle_drop": {
+      "mean": 0.11669798344373702,
+      "std": 0.001305023529007104
+    },
+    "high_risk_fraction": {
+      "mean": 0.48444443941116333,
+      "std": 0.003628872260042731
+    }
+  },
+  "rows": [
+    {
+      "seed": 42,
+      "risk_reduction_rate": 1.0,
+      "mean_risk_drop": 0.05282650515437126,
+      "relative_drop": 0.11004449427127838,
+      "oracle_drop": 0.11706030368804932,
+      "high_risk_fraction": 0.4851851761341095
+    },
+    {
+      "seed": 43,
+      "risk_reduction_rate": 1.0,
+      "mean_risk_drop": 0.05360417068004608,
+      "relative_drop": 0.11151617020368576,
+      "oracle_drop": 0.11823289841413498,
+      "high_risk_fraction": 0.4851851761341095
+    },
+    {
+      "seed": 44,
+      "risk_reduction_rate": 0.9962962865829468,
+      "mean_risk_drop": 0.05264249071478844,
+      "relative_drop": 0.10990995168685913,
+      "oracle_drop": 0.11505730450153351,
+      "high_risk_fraction": 0.47777777910232544
+    },
+    {
+      "seed": 45,
+      "risk_reduction_rate": 1.0,
+      "mean_risk_drop": 0.05429529771208763,
+      "relative_drop": 0.11300238221883774,
+      "oracle_drop": 0.11785490065813065,
+      "high_risk_fraction": 0.4851851761341095
+    },
+    {
+      "seed": 46,
+      "risk_reduction_rate": 0.9962962865829468,
+      "mean_risk_drop": 0.052900880575180054,
+      "relative_drop": 0.1104210689663887,
+      "oracle_drop": 0.1152845099568367,
+      "high_risk_fraction": 0.4888888895511627
+    }
+  ]
+}

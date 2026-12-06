@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Per-target NMSE averaged over links; macro is the equal-weight average.}
+\label{tab:targets}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Model & Quality & Capacity & Outage & Latency & Macro \\
+\midrule
+SP-MLSWM (opt) & 0.0020 & 0.0016 & 0.0025 & 0.0028 & 0.0022 \\
+SP-MLSWM (orig) & 0.0036 & 0.0027 & 0.0056 & 0.0997 & 0.0279 \\
+BiLSTM & 0.0644 & 0.0658 & 0.0783 & 0.0357 & 0.0610 \\
+BiGRU & 0.0649 & 0.0677 & 0.0783 & 0.0369 & 0.0619 \\
+PatchTST & 0.0573 & 0.0672 & 0.0909 & 0.2912 & 0.1267 \\
+CrossLink-GAT & 0.0678 & 0.0661 & 0.0962 & 0.0763 & 0.0766 \\
+SCA+LinkEmbed & 0.0727 & 0.0823 & 0.1044 & 0.1125 & 0.0930 \\
+\bottomrule
+\end{tabular}}
+\end{table}

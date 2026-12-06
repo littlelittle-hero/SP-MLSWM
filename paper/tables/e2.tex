@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{Cross-scenario zero-shot generalization: train on S1--S2, test on S3--S6. RD = $(M_{\mathrm{OOD}}-M_{\mathrm{ID}})/M_{\mathrm{ID}}$.}
+\label{tab:e2}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Model & IID NMSE & OOD NMSE & RD \\
+\midrule
+SP-MLSWM (opt) & 0.0384 & 0.1442 & +275.9\% \\
+BiLSTM & 0.0602 & 0.0826 & +37.1\% \\
+\bottomrule
+\end{tabular}}
+\end{table}

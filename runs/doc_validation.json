@@ -1,0 +1,301 @@
+{
+  "e1": {
+    "SP-MLSWM (orig)": {
+      "seeds": 5,
+      "parameters": 55263,
+      "average_nmse": 0.0983160004292299,
+      "average_nmse_std": 0.031001698888954154,
+      "average_mae": 3.0858921496544354,
+      "average_mae_std": 0.5200644540182499,
+      "average_rmse": 6.845540544832822,
+      "average_rmse_std": 1.0548202641242868,
+      "average_picp90": 0.9295925925925926,
+      "average_picp90_std": 0.014196489494819772,
+      "average_crps": 2.6732314198458638,
+      "average_crps_std": 0.46645641324806236,
+      "average_auroc": 0.9887293658423608,
+      "average_auroc_std": 0.0007312519439924384,
+      "average_auprc": 0.9804481968049343,
+      "average_auprc_std": 0.001506628880200874,
+      "average_f1": 0.8923659470319716,
+      "average_f1_std": 0.011750127724331937,
+      "per_link_nmse": {
+        "fiber": 0.0011407862890392322,
+        "microwave": 0.02876865139133796,
+        "5g": 0.0469079563399115,
+        "satellite": 0.3248332730504345,
+        "mesh": 0.08992933507542633
+      }
+    },
+    "SP-MLSWM (opt)": {
+      "seeds": 5,
+      "parameters": 204359,
+      "average_nmse": 0.0023734114286009045,
+      "average_nmse_std": 0.0001704727451477124,
+      "average_mae": 0.3965847033218101,
+      "average_mae_std": 0.014471590495625828,
+      "average_rmse": 0.9440489656552444,
+      "average_rmse_std": 0.04182737268183213,
+      "average_picp90": 0.9479506172839507,
+      "average_picp90_std": 0.003033220526801981,
+      "average_crps": 0.2936861423327599,
+      "average_crps_std": 0.012167488388917406,
+      "average_auroc": 0.9927297705060049,
+      "average_auroc_std": 0.00019630437387178182,
+      "average_auprc": 0.9876270530115405,
+      "average_auprc_std": 0.000371576285610182,
+      "average_f1": 0.9280430322235063,
+      "average_f1_std": 0.003701789009184759,
+      "per_link_nmse": {
+        "fiber": 0.00040282034554484536,
+        "microwave": 0.0025745700187547434,
+        "5g": 0.0028154573584003926,
+        "satellite": 0.0031659686952452957,
+        "mesh": 0.0029082407250592447
+      }
+    },
+    "LSTM": {
+      "seeds": 5,
+      "parameters": 83000,
+      "average_nmse": 0.034744410325597656,
+      "average_nmse_std": 0.000637326475453282,
+      "average_mae": 1.6283719676453388,
+      "average_mae_std": 0.020407417971227478,
+      "average_rmse": 3.623514707779603,
+      "average_rmse_std": 0.04774845302539879,
+      "average_picp90": 0.9280987654320987,
+      "average_picp90_std": 0.005156800615943224,
+      "average_crps": 1.232831255948102,
+      "average_crps_std": 0.020190056096330483,
+      "average_auroc": 0.7305594974786896,
+      "average_auroc_std": 0.005957252559741042,
+      "average_auprc": 0.6213406753945417,
+      "average_auprc_std": 0.010834455531676224,
+      "average_f1": 0.44288797406495545,
+      "average_f1_std": 0.052732780613541495,
+      "per_link_nmse": {
+        "fiber": 0.002775611563311774,
+        "microwave": 0.04193400760664653,
+        "5g": 0.039331776611773436,
+        "satellite": 0.04763079680432839,
+        "mesh": 0.04204985904192819
+      }
+    },
+    "GRU": {
+      "seeds": 5,
+      "parameters": 69560,
+      "average_nmse": 0.035909300430634464,
+      "average_nmse_std": 0.0015390462974804336,
+      "average_mae": 1.656835358231156,
+      "average_mae_std": 0.027664914366679602,
+      "average_rmse": 3.6968693946899434,
+      "average_rmse_std": 0.05798204656940494,
+      "average_picp90": 0.9295432098765433,
+      "average_picp90_std": 0.004244759717964373,
+      "average_crps": 1.255931087658729,
+      "average_crps_std": 0.018787804701740456,
+      "average_auroc": 0.7192258596992763,
+      "average_auroc_std": 0.013955752642863636,
+      "average_auprc": 0.6112472955627253,
+      "average_auprc_std": 0.01264280225804052,
+      "average_f1": 0.37667567602859164,
+      "average_f1_std": 0.039236977457076355,
+      "per_link_nmse": {
+        "fiber": 0.0026859803911151517,
+        "microwave": 0.0419758551821075,
+        "5g": 0.04090296088201232,
+        "satellite": 0.04994562063240406,
+        "mesh": 0.04403608506553329
+      }
+    },
+    "PatchTST": {
+      "seeds": 5,
+      "parameters": 20472,
+      "average_nmse": 0.11421960650987073,
+      "average_nmse_std": 0.05322169649837389,
+      "average_mae": 2.921129681104495,
+      "average_mae_std": 0.25743454393138016,
+      "average_rmse": 6.274225966003503,
+      "average_rmse_std": 0.5142037659516064,
+      "average_picp90": 0.9205308641975307,
+      "average_picp90_std": 0.009620730297413534,
+      "average_crps": 2.464197854454135,
+      "average_crps_std": 0.2587547249402648,
+      "average_auroc": 0.7062813305075506,
+      "average_auroc_std": 0.02662360391724835,
+      "average_auprc": 0.5734332353527776,
+      "average_auprc_std": 0.025205645943102453,
+      "average_f1": 0.16734209840120967,
+      "average_f1_std": 0.102809143109846,
+      "per_link_nmse": {
+        "fiber": 0.18657155771120604,
+        "microwave": 0.03607375770998543,
+        "5g": 0.03614486525724946,
+        "satellite": 0.26670111556257714,
+        "mesh": 0.045606736308335546
+      }
+    },
+    "CrossLink-GAT": {
+      "seeds": 5,
+      "parameters": 44376,
+      "average_nmse": 0.0741806467544735,
+      "average_nmse_std": 0.014437982086837815,
+      "average_mae": 2.7159760628688483,
+      "average_mae_std": 0.29151770607011984,
+      "average_rmse": 5.895744828494491,
+      "average_rmse_std": 0.5827991222048263,
+      "average_picp90": 0.9162716049382716,
+      "average_picp90_std": 0.005298382276483297,
+      "average_crps": 2.2765832321025705,
+      "average_crps_std": 0.27750944005166883,
+      "average_auroc": 0.6577854408956618,
+      "average_auroc_std": 0.02373888194837869,
+      "average_auprc": 0.5096858230609791,
+      "average_auprc_std": 0.020849690257211752,
+      "average_f1": 0.10467692313046499,
+      "average_f1_std": 0.1184410082472897,
+      "per_link_nmse": {
+        "fiber": 0.006880524726809929,
+        "microwave": 0.044901509526376365,
+        "5g": 0.037483001034227824,
+        "satellite": 0.23644697284356925,
+        "mesh": 0.04519122564138418
+      }
+    },
+    "SCA+LinkEmbed": {
+      "seeds": 5,
+      "parameters": 8856,
+      "average_nmse": 0.09525353934830236,
+      "average_nmse_std": 0.0105027868171944,
+      "average_mae": 2.9406301749900536,
+      "average_mae_std": 0.17408043187948574,
+      "average_rmse": 6.342569903620107,
+      "average_rmse_std": 0.3244795530678889,
+      "average_picp90": 0.9172962962962963,
+      "average_picp90_std": 0.0021895401954148148,
+      "average_crps": 2.4534212994987583,
+      "average_crps_std": 0.16063512635419103,
+      "average_auroc": 0.5944719995852015,
+      "average_auroc_std": 0.011414473549192804,
+      "average_auprc": 0.47118188389963045,
+      "average_auprc_std": 0.008872418113131827,
+      "average_f1": 0.03128199039200438,
+      "average_f1_std": 0.029401004711444523,
+      "per_link_nmse": {
+        "fiber": 0.07496657590153441,
+        "microwave": 0.049120281049288554,
+        "5g": 0.04674748928662448,
+        "satellite": 0.25072623432828267,
+        "mesh": 0.0547071161757817
+      }
+    }
+  },
+  "e7": {
+    "SP-MLSWM (orig)": {
+      "parameters": 55263,
+      "storage_mb": 0.21081161499023438,
+      "latency_ms_batch64": 9.10444999972242,
+      "peak_memory_mb": 10.3681640625
+    },
+    "SP-MLSWM (opt)": {
+      "parameters": 204359,
+      "storage_mb": 0.7795677185058594,
+      "latency_ms_batch64": 8.669720000034431,
+      "peak_memory_mb": 11.740234375
+    },
+    "LSTM": {
+      "parameters": 83000,
+      "storage_mb": 0.316619873046875,
+      "latency_ms_batch64": 2.1688949997042073,
+      "peak_memory_mb": 30.25634765625
+    },
+    "GRU": {
+      "parameters": 69560,
+      "storage_mb": 0.265350341796875,
+      "latency_ms_batch64": 2.1360599999752594,
+      "peak_memory_mb": 28.5556640625
+    },
+    "PatchTST": {
+      "parameters": 20472,
+      "storage_mb": 0.078094482421875,
+      "latency_ms_batch64": 3.530624999984866,
+      "peak_memory_mb": 9.80078125
+    },
+    "CrossLink-GAT": {
+      "parameters": 44376,
+      "storage_mb": 0.169281005859375,
+      "latency_ms_batch64": 3.9496900000813184,
+      "peak_memory_mb": 10.1064453125
+    },
+    "SCA+LinkEmbed": {
+      "parameters": 8856,
+      "storage_mb": 0.033782958984375,
+      "latency_ms_batch64": 3.1239949999871897,
+      "peak_memory_mb": 9.951171875
+    }
+  },
+  "missing": {
+    "0.0": 0.0021598164323119425,
+    "0.1": 0.0033916435420522687,
+    "0.3": 0.007355372291095096,
+    "0.5": 0.012899721233319473
+  },
+  "e2": {
+    "SP-opt": {
+      "iid_nmse": 0.03835162331818514,
+      "ood_nmse": 0.1441702890794996,
+      "rd": 2.759170449797846
+    },
+    "LSTM": {
+      "iid_nmse": 0.06023740652106939,
+      "ood_nmse": 0.08256794769792954,
+      "rd": 0.3707088745437528
+    }
+  },
+  "e4_lowdata": {
+    "1.0": {
+      "episodes": 1260,
+      "nmse": 0.0031974448083588467
+    },
+    "0.5": {
+      "episodes": 630,
+      "nmse": 0.01148578177487551
+    },
+    "0.25": {
+      "episodes": 312,
+      "nmse": 0.0840221456490968
+    },
+    "0.1": {
+      "episodes": 126,
+      "nmse": 0.5364806071431752
+    }
+  },
+  "e5": {
+    "SP-gated": {
+      "nmse": 0.011239536341636054
+    },
+    "SP-gated-physics": {
+      "nmse": 0.013206699554697113,
+      "residuals": {
+        "supervision": 0.0076029467396438125,
+        "capacity": 0.0,
+        "path": 0.0967757984995842,
+        "queue": 0.00010877505701500922,
+        "range": 0.0
+      },
+      "capacity_violation_rate": 0.0,
+      "range_violation_rate": 0.0,
+      "negative_prediction_rate": 0.0
+    }
+  },
+  "ablations": {
+    "A3-no-link-embedding": {
+      "nmse": 0.0022096148738692508,
+      "parameters": 204039
+    },
+    "A5-no-environment": {
+      "nmse": 0.020993643986819462,
+      "parameters": 203975
+    }
+  }
+}

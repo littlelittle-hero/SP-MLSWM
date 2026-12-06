@@ -1,0 +1,20 @@
+NOTICE
+
+This repository contains original code authored by the SP-MLSWM authors and
+code/architecture ideas adapted from the SCA-LLM reference implementation
+("SCA-LLM: Spectral-Attentive LLM-Based Wireless World Modeling for Agentic
+Communications", K. He et al., 2025, arXiv:2509.08139).
+
+The MIT License in LICENSE applies to the original code authored by the
+SP-MLSWM authors. It does not relicense any third-party code, model weights,
+checkpoints, or datasets.
+
+The SCA-LLM reference implementation, pretrained checkpoints, and the
+UMa/UMi CSI corpus are NOT redistributed in this repository. Users must obtain
+them from their original providers and comply with the original terms.
+
+The RAN PM counters are from Zenodo record 17815388 and are licensed CC BY 4.0;
+they are not redistributed here either.
+
+If you believe any file has been included without proper attribution, please
+open an issue so it can be corrected.

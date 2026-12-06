@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Illustrative risk-aware backup selection (five seeds). The policy switches the highest-risk link to the lowest-risk alternative.}
+\label{tab:backup}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lc}
+\toprule
+Metric & Mean $\pm$ std \\
+\midrule
+Episodes where backup is safer & 99.85\% $\pm$ 0.18\% \\
+Mean outage-risk drop & 0.0533 $\pm$ 0.0006 \\
+Relative risk drop & 11.10\% $\pm$ 0.12\% \\
+Oracle relative drop & 11.67\% $\pm$ 0.13\% \\
+Oracle gain captured & 95.1\% \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}\parbox{0.95\columnwidth}{\footnotesize Risk-only policy; capacity, latency and policy constraints are not modeled.}
+\end{table}

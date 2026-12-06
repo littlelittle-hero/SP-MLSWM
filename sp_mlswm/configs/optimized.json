@@ -1,0 +1,90 @@
+{
+  "links": ["fiber", "microwave", "5g", "satellite", "mesh"],
+  "scenarios": ["normal", "sandstorm", "blockage", "thermal", "uav", "coupled"],
+  "paths": {
+    "runs": "runs_optimized"
+  },
+  "data": {
+    "episodes_per_scenario": 300,
+    "transitions": 30,
+    "seq_len": 12,
+    "pred_len": 3,
+    "common_share": 0.72,
+    "private_share": 0.28,
+    "seed": 2026,
+    "split": {
+      "seed": 2049,
+      "train": 0.70,
+      "validation": 0.15,
+      "test": 0.15
+    }
+  },
+  "model": {
+    "feature_size": 8,
+    "common_feature_count": 4,
+    "hidden_size": 64,
+    "heads": 4,
+    "graph_layers": 2,
+    "dropout": 0.05,
+    "residual_scale_init": 0.15,
+    "graph_gate_init": -1.0,
+    "pooling": "mean",
+    "link_output_affine": true,
+    "shared_feature_indices": [5],
+    "private_feature_indices": [0, 1, 2, 3, 4, 6, 7]
+  },
+  "training": {
+    "batch_size": 64,
+    "epochs": 48,
+    "patience": 8,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "seeds": [42, 43, 44, 45, 46],
+    "device": "auto",
+    "worst_link_weight": 0.25
+  },
+  "physics": {
+    "warmup_epochs": 24,
+    "private_epochs": 7,
+    "patience": 2,
+    "weight": 0.2,
+    "bigru_weight": 0.02,
+    "private_learning_rate": 0.0005,
+    "weights": {
+      "supervision": 0.35,
+      "capacity": 0.20,
+      "path": 0.20,
+      "queue": 0.20,
+      "range": 0.05
+    }
+  },
+  "experiments": {
+    "rq3": {
+      "coupled_scenario": 5
+    },
+    "rq4": {
+      "iid_scenarios": [0, 1],
+      "cross_scenarios": [2, 3, 4, 5],
+      "noise_db": [20, 15, 10, 5, 0],
+      "adapt_share": 0.2,
+      "adaptation_seed": 2617,
+      "adapt_epochs": 4,
+      "adapt_patience": 2
+    },
+    "rq5": {
+      "epochs": 48,
+      "adapt_epochs": 5,
+      "adapt_patience": 2,
+      "adaptation_size": 20,
+      "adaptation_seed": 2627
+    },
+    "rq6": {
+      "probe_seeds": [71, 73, 79],
+      "probe_steps": 80,
+      "probe_split": 0.8
+    },
+    "ensemble": {
+      "grid_step": 20
+    }
+  }
+}

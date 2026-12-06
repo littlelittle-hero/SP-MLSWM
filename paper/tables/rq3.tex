@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{RQ3: gated cross-link graph vs. no graph.}
+\label{tab:rq3}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Variant & Overall NMSE & Coupled NMSE & Risk correlation \\
+\midrule
+Graph (default) & 0.002373 & 0.00250 & 0.7341 \\
+Graph + zero-init gate & \textbf{0.002228} & -- & -- \\
+No graph & 0.002284 & 0.00234 & 0.7414 \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}\parbox{0.95\columnwidth}{\footnotesize Coupled labels are single-class; cascade AUROC/F1 are not identifiable. Coupled NMSE is reported only for the original graph/no-graph pair; zero-init variants are evaluated on overall NMSE.}
+\end{table}

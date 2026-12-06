@@ -1,0 +1,79 @@
+{
+  "chance_link": 0.2,
+  "chance_scenario": 0.16666666666666666,
+  "summary": {
+    "shared_link": {
+      "mean": 0.1424691359202067,
+      "std": 0.002983468320066632
+    },
+    "private_link": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "shared_scenario": {
+      "mean": 0.3780246913433075,
+      "std": 0.010942475963023878
+    },
+    "private_scenario": {
+      "mean": 0.2538271635770798,
+      "std": 0.011959391556223399
+    }
+  },
+  "rows": [
+    {
+      "seed": 42,
+      "shared_link": 0.1382716049750646,
+      "shared_link_std": 0.006295088691099505,
+      "private_link": 1.0,
+      "private_link_std": 0.0,
+      "shared_scenario": 0.3580246965090434,
+      "shared_scenario_std": 0.019205363537848165,
+      "private_scenario": 0.2407407412926356,
+      "private_scenario_std": 0.006048120433400472
+    },
+    {
+      "seed": 43,
+      "shared_link": 0.14691358307997385,
+      "shared_link_std": 0.009720995113730398,
+      "private_link": 1.0,
+      "private_link_std": 0.0,
+      "shared_scenario": 0.3888888855775197,
+      "shared_scenario_std": 0.006048126516777115,
+      "private_scenario": 0.2444444497426351,
+      "private_scenario_std": 0.013857989495384377
+    },
+    {
+      "seed": 44,
+      "shared_link": 0.14197530845801035,
+      "shared_link_std": 0.0017459472485132888,
+      "private_link": 1.0,
+      "private_link_std": 0.0,
+      "shared_scenario": 0.385185182094574,
+      "shared_scenario_std": 0.010903413451136604,
+      "private_scenario": 0.2481481432914734,
+      "private_scenario_std": 0.02400274189676153
+    },
+    {
+      "seed": 45,
+      "shared_link": 0.14074074228604636,
+      "shared_link_std": 0.0030240632583885575,
+      "private_link": 1.0,
+      "private_link_std": 0.0,
+      "shared_scenario": 0.37530864278475445,
+      "shared_scenario_std": 0.01822817597963714,
+      "private_scenario": 0.26419753829638165,
+      "private_scenario_std": 0.0076103834441473795
+    },
+    {
+      "seed": 46,
+      "shared_link": 0.14444444080193838,
+      "shared_link_std": 0.010475655393180726,
+      "private_link": 1.0,
+      "private_link_std": 0.0,
+      "shared_scenario": 0.38271604975064594,
+      "shared_scenario_std": 0.023096650043975053,
+      "private_scenario": 0.27160494526227313,
+      "private_scenario_std": 0.009720995113730398
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+.env
+
+# Data and checkpoints (large / licensed)
+data_public/*.npz
+data_public/**/*.npz
+data_public/**/*.zip
+data_public/**/*.csv
+archive/
+runs/**/checkpoints*/
+runs*/**/checkpoints*/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.zip
+
+# LaTeX build artifacts
+paper/main.aux
+paper/main.log
+paper/main.out
+paper/main.blg
+paper/main.bbl
+paper/main_tmp.*
+paper/*.synctex.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+paper/main_v*.pdf

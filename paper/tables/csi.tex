@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{Public real-channel anchor and confound controls on the SCA-LLM UMa/UMi CSI corpus (30\,km/h, SNR 10\,dB, 24$\to$6 steps, three seeds). ``Joint'' models see 19.2k windows.}
+\label{tab:csi}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model & Params & Training data & UMa NMSE & UMi NMSE \\
+\midrule
+SCA-LLM (UMa only, published) & 347\,MB & 9.6k UMa & \textbf{0.0755} & -- \\
+GPT4CP (official checkpoint) & 338\,MB & 9.6k UMa & 0.0832 & -- \\
+Informer (official checkpoint) & 9.1\,MB & 9.6k UMa & 0.0909 & -- \\
+GRU (parameter-matched) & 186k & 9.6k/domain & 0.1118 & 0.1628 \\
+LSTM (parameter-matched) & 240k & 9.6k/domain & 0.1213 & 0.1797 \\
+Shared UMa-only & 237k & 9.6k UMa & 0.1326 & -- \\
+Independent (per domain) & 473k & 9.6k/domain & 0.1285 & 0.1854 \\
+Independent-joint (separate) & 474k & 19.2k joint & 0.1253 & 0.1337 \\
+Shared (joint) & 237k & 19.2k joint & 0.1266 & 0.1318 \\
+Shared+private$^\dagger$ & 320k & 19.2k joint & 0.1384 & 0.1556 \\
+Shared half-data & 237k & 9.6k total & 0.1646 & 0.1849 \\
+Independent, $2\times$ epochs & 473k & 9.6k/domain & 0.1289 & 0.1855 \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}\parbox{0.95\columnwidth}{\footnotesize $^\dagger$No private input stream in CSI; capacity control only, not the private-decoder mechanism.}
+\end{table}

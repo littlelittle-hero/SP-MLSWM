@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Public RAN PM multi-RAT pilot: 18 cells (three sites, three sectors, LTE/NR), 15-minute KPIs, $H=1$, three seeds, persistence skip.}
+\label{tab:ranpm}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lc}
+\toprule
+Variant & NMSE \\
+\midrule
+Persistence (last value) & 0.219 \\
+Full ($c_t$ routed + private decoder) & 0.175 \\
+No private branch (A2) & 0.219 \\
+Leak (private KPIs in shared encoder) & \textbf{0.167} \\
+\bottomrule
+\end{tabular}}
+\end{table}
